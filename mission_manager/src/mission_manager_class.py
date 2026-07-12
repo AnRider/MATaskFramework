@@ -11,18 +11,11 @@ to create a new mission plan.
 from dataclasses import dataclass, field
 
 # internal modules
-from core.src.common.time_types import Time
 from core.src.task_base import TaskInstance
 from core.src.agent_base import AgentInstance
+from mission_data_base import MissionProperties
 from planning_policy import PlanningPolicy
 
-# AUXILIAR DATA CLASSES
-@dataclass
-class MissionProperties:
-    """ Description of global mission constrains or parameters """
-    mission_deadline : Time
-
-# MAIN CLASS
 class MissionManager:
     """ Stores a list of tasks info and a list of agents info """
     tasks_list : list[TaskInstance]
