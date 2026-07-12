@@ -11,3 +11,7 @@ from core.src.common.time_types import Time
 class MissionProperties:
     """ Description of global mission constrains or parameters """
     mission_deadline : Time
+
+@dataclass
+class PlanningPolicy:
+    """ Description of the events that trigger mission's replanning """

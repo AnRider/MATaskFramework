@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from core.src.task_base import TaskInstance
 from core.src.agent_base import AgentInstance
 from mission_data_base import MissionProperties
-from planning_policy import PlanningPolicy
+from mission_data_base import PlanningPolicy
 
 class MissionManager:
     """ Stores a list of tasks info and a list of agents info """
