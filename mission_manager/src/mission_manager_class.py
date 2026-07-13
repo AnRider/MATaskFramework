@@ -19,12 +19,14 @@ from mission_data_base import PlanningPolicy
 
 class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
-    tasks_list : dict[ int : TaskInstance] = field(default_factory=dict)
-    agents_list : dict[ int : AgentInstance] = field(default_factory=dict)
-    mission_properties : MissionProperties = field(default_factory=MissionProperties)
-    planning_policy : PlanningPolicy = field(default_factory=PlanningPolicy)
 
-    _next_task_id : int = 1
+    def __init__(self):
+        self.tasks_list : dict[ int : TaskInstance] = field(default_factory=dict)
+        self.agents_list : dict[ int : AgentInstance] = field(default_factory=dict)
+        self.mission_properties : MissionProperties = field(default_factory=MissionProperties)
+        self.planning_policy : PlanningPolicy = field(default_factory=PlanningPolicy)
+
+        self._next_task_id : int = 1
 
     # Comunications are implemented by derived clases or external adapters.
 
@@ -79,6 +81,9 @@ class MissionManager():
         task_instance: TaskInstance = self.tasks_list_list[task_id]
         task_instance.change_agent_assigned(agent_id, agent_role)
 
+    def clear_task_assigments(self, task_id : int):
+        task_instance: TaskInstance = self.tasks_list_list[task_id]
+        task_instance.task_runtime_state.clear_assigned_agents()
 
     def receive_outcome(self, outcome_update : OutcomeUpdate):
         """ Function for processing outcomes updates """

@@ -41,7 +41,7 @@ class AgentInstance:
     agent_description : AgentDescription = field(default_factory=AgentDescription)
 
     def update_agent_state(self, new_state : AgentRuntimeState):
-        old_status : self.agent_runtime_state.agent_status
+        old_status : AgentStatus = self.agent_runtime_state.agent_status
         new_status : AgentStatus = new_state.agent_status
         if old_status == AgentStatus.FINISHED:
             raise ValueError("Change state of a finished agent is not allowed")
