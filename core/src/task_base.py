@@ -26,11 +26,13 @@ class TaskOutcome(Enum):
 @dataclass
 class AgentRequirement:
     role : str
-    quantity : int 
+    quantity : int = 1
     
     def __post_init__(self):
         if self.quantity <= 0:
             raise ValueError("agent quantity must be > 0")
+        if len(self.role) == 0:
+            raise ValueError("Empty role detected")
 
 # SECONDARY DATA CLASSES 
 @dataclass
@@ -38,6 +40,9 @@ class TaskDescription:
     """ Description of parameters that model the task """
     model_name : str
     agent_requirements : list[AgentRequirement] = field(default_factory=list)
+
+    def add_agent_requirement(self, new_role : str, role_quantity : int = 1):
+        self.agent_requirements.append(AgentRequirement(new_role, role_quantity))
 
 @dataclass
 class TaskProperties:
@@ -61,6 +66,25 @@ class TaskRuntimeState:
     def __post_init__(self):
         if self.current_try < 0:
             raise ValueError("current try must be >= 0")
+        
+    def update_task_status(self, new_status : TaskStatus):
+        if self.task_status is TaskStatus.FINISHED:
+            raise ValueError("Can't change status of a finished task")
+        else:
+            self.task_status == new_status
+
+    def add_outcome(self,new_outcome : TaskOutcome ):
+        self.outcomes.append(new_outcome)
+
+    def add_assigned_agent(self, agent_id : int, agent_role: str):
+        agent = AgentAssigned(agent_id, agent_role)
+        self.agent_assigned.append(agent)
+
+    def clear_assigned_agents(self):
+        self.agent_assigned.clear()
+
+    def _increase_current_try(self):
+        self.current_try += 1
 
 # MAIN DATA CLASS 
 @dataclass
@@ -72,3 +96,41 @@ class TaskInstance:
     task_description : TaskDescription = field(default_factory=TaskDescription)
     task_properties : TaskProperties = field(default_factory=TaskProperties)
     task_runtime_state : TaskRuntimeState = field(default_factory=TaskRuntimeState)
+
+    # Updates to task_runtime_state    
+    def add_outcome(self, new_outcome : TaskOutcome):
+        # Add outcome to list
+        self.task_runtime_state.outcomes.add_outcome()
+
+        # Update task status depending on outcome type
+        match new_outcome:
+            case TaskOutcome.SUCCESS:
+                self.task_runtime_state.update_task_status(TaskStatus.FINISHED)
+                
+            case TaskOutcome.FAILRE:
+                if self.task_runtime_state >= self.task_properties.max_tries: 
+                    self.task_runtime_state.update_task_status(TaskStatus.FINISHED)
+                    self.task_runtime_state.clear_assigned_agents()
+                else:
+                    self.task_runtime_state._increase_current_try()
+                    self.task_runtime_state.update_task_status(TaskStatus.PENDING)
+                    self.task_runtime_state.clear_assigned_agents()
+
+            case TaskOutcome.INTERRUPTED:
+                self.task_runtime_state._increase_current_try()
+                self.task_runtime_state.update_task_status(TaskStatus.PENDING)
+                self.task_runtime_state.clear_assigned_agents()
+
+            case TaskOutcome.REJECTED:
+                self.task_runtime_state.task_status = TaskStatus.PENDING
+    
+    def change_agent_assigned(self, agent_id : int, agent_role: str):
+        self.task_runtime_state.add_assigned_agent(agent_id, agent_role)
+        # TODO: fix for multi agent task 
+
+    # Updates to task_description and propieties:
+    def update_task_descripcion(self):
+        pass # TODO
+
+    def number_agent_required(self):
+        pass # TODO
