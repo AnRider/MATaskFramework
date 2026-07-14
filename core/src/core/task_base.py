@@ -7,7 +7,7 @@ from enum import Enum, auto
 from dataclasses import dataclass, field
 
 # internal modules
-from core.common.time_types import TimeWindow
+from core.common.time_types import Time
 
 # ENUM DATA CLASSES
 class TaskStatus(Enum):
@@ -62,7 +62,9 @@ class TaskDescription:
 class TaskProperties:
     """ Task propieties like execution constrains or parameters, 
     specific for each task instance regadless of the task model """
-    time_window : TimeWindow
+    #time_window : TimeWindow
+    deadline_time : float
+    initial_time : float = 0.0
     max_tries : int = 3
 
     def __post_init__(self):

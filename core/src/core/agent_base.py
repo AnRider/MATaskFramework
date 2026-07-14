@@ -30,6 +30,10 @@ class AgentDescription:
     model_name : str
     role_capacities : list[str] = field(default_factory=list) 
 
+    def add_agent_capacity(self, new_role : str):
+        self.role_capacities.append(new_role)
+
+
 # MAIN DATA CLASS 
 @dataclass
 class AgentInstance:
