@@ -10,8 +10,9 @@ from core.common.time_types import Time
 @dataclass
 class MissionProperties:
     """ Description of global mission constrains or parameters """
-    mission_deadline : Time
+    mission_deadline : float | None = None
 
 @dataclass
 class PlanningPolicy:
     """ Description of the events that trigger mission's replanning """
+    pass # TODO 

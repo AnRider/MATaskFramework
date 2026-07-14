@@ -21,10 +21,10 @@ class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
 
     def __init__(self):
-        self.tasks_list : dict[ int : TaskInstance] = field(default_factory=dict)
-        self.agents_list : dict[ int : AgentInstance] = field(default_factory=dict)
-        self.mission_properties : MissionProperties = field(default_factory=MissionProperties)
-        self.planning_policy : PlanningPolicy = field(default_factory=PlanningPolicy)
+        self.tasks_list : dict[ int : TaskInstance] = {}
+        self.agents_list : dict[ int : AgentInstance] = {}
+        self.mission_properties : MissionProperties = MissionProperties()
+        self.planning_policy : PlanningPolicy = PlanningPolicy()
 
         self._next_task_id : int = 1
 
@@ -43,7 +43,7 @@ class MissionManager():
         # If a task is newly assigned, update that task state
         if self.check_new_assigment(old_state, new_state):
             print("New task assigned")
-            self.assign_task(agent_id = agent_id, task_id = new_state.current_task, agent_role = new_state.current_role)
+            self.assign_agent2task(agent_id = agent_id, task_id = new_state.current_task, agent_role = new_state.current_role)
 
             # TODO: check agents assigned == agent_required
 
@@ -56,7 +56,7 @@ class MissionManager():
             self.process_task_request(agent_update.task_request)
 
         # Always update agents new state
-        self.update_agent_state(new_state)
+        self.update_agent_state(agent_id, new_state)
 
     def call_high_planner(self):
         # TODO
@@ -75,11 +75,11 @@ class MissionManager():
         agent_instance: AgentInstance = self.agents_list[agent_id]
         agent_instance.update_agent_state(new_agent_state) 
 
-    def assign_task(self, task_id : int, agent_id : int,  agent_role : str ):
+    def assign_agent2task(self, task_id : int, agent_id : int,  agent_role : str ):
         """ Actualiza el estado de la tarea con el agente asignado """
         # TODO: comprobar no error en tareas multi agente
-        task_instance: TaskInstance = self.tasks_list_list[task_id]
-        task_instance.change_agent_assigned(agent_id, agent_role)
+        task_instance: TaskInstance = self.tasks_list[task_id]
+        task_instance.assign_agent(agent_id, agent_role)
 
     def clear_task_assigments(self, task_id : int):
         task_instance: TaskInstance = self.tasks_list_list[task_id]
@@ -95,17 +95,17 @@ class MissionManager():
         pass # TODO
     
     def check_new_assigment(self, old_state : AgentRuntimeState, new_state : AgentRuntimeState):
-        if new_state.current_task != old_state.current_task and new_state.agent_status == AgentStatus.EXECUTING:
+        print(f"current_task {old_state.current_task}, new: {new_state.current_task} ")
+        if new_state.current_task != old_state.current_task :#and new_state.agent_status == AgentStatus.EXECUTING:
             return True
         else:
             return False
   
     # Task list changes:
-    def create_task(self, task : TaskInstance):
+    def create_task(self, description : TaskDescription, properties : TaskProperties):
         """ Create a new task """
-        task.task_id = self._next_task_id
-        self.task_list[self._next_task_id] = task
-
+        task = TaskInstance(self._next_task_id, description, properties)
+        self.tasks_list[self._next_task_id] = task
         self._next_task_id += 1
 
     def modificate_task(self, task_id : int, new_task_description : TaskDescription, new_task_propieties : TaskProperties):
@@ -114,3 +114,27 @@ class MissionManager():
         task_instance: TaskInstance = self.tasks_list_list[task_id]
         task_instance.update_task_descripcion(new_task_description,new_task_propieties) 
         
+    # Agent list:
+    def add_agent(self,agent : AgentInstance):
+        """ Create a new task """
+        self.agents_list[agent.agent_id] = agent
+
+    # Internal class methods
+    def __repr__(self) -> str:
+        lines = []
+
+        for name, value in self.__dict__.items():
+            if isinstance(value, dict):
+                items = ",\n        ".join(
+                    f"{k!r}: {v!r}"
+                    for k, v in value.items()
+                )
+                value_repr = "{\n        " + items + "\n    }"
+            else:
+                value_repr = repr(value)
+
+            lines.append(f"    {name}={value_repr}")
+
+        return f"{self.__class__.__name__}(\n" + ",\n".join(lines) + "\n)"
+        
+        __str__ = __repr__

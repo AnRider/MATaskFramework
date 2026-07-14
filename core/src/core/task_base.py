@@ -52,7 +52,7 @@ class TaskAssigmentInfo:
 @dataclass
 class TaskDescription:
     """ Description of parameters that model the task """
-    model_name : str
+    model_name : str = ""
     agent_requirements : list[AgentRequirement] = field(default_factory=list)
 
     def add_agent_requirement(self, new_role : str, role_quantity : int = 1):
@@ -124,14 +124,16 @@ class TaskInstance:
     # Updates to task_runtime_state    
     def add_outcome(self, new_outcome : TaskOutcome):
         # Add outcome to list
-        self.task_runtime_state.outcomes.add_outcome()
+        self.task_runtime_state.add_outcome(new_outcome)
 
         # Update task status depending on outcome type
         match new_outcome:
             case TaskOutcome.SUCCESS:
+                self.task_runtime_state._increase_current_try()
                 self.task_runtime_state.update_task_status(TaskStatus.FINISHED)
                 
             case TaskOutcome.FAILRE:
+                self.task_runtime_state._increase_current_try()
                 if self.task_runtime_state >= self.task_properties.max_tries: 
                     self.task_runtime_state.update_task_status(TaskStatus.FINISHED)
                     self.task_runtime_state.clear_assigned_agents()
@@ -148,7 +150,8 @@ class TaskInstance:
             case TaskOutcome.REJECTED:
                 self.task_runtime_state.task_status = TaskStatus.PENDING
     
-    def change_agent_assigned(self, agent_id : int, agent_role: str):
+    def assign_agent(self, agent_id : int, agent_role: str):
+        self.task_runtime_state.task_status = TaskStatus.ASSIGNED
         self.task_runtime_state.add_assigned_agent(agent_id, agent_role)
         # TODO: fix for multi agent task 
 
