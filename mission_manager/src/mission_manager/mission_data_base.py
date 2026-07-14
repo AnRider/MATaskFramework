@@ -5,7 +5,7 @@
 from dataclasses import dataclass, field
 
 # internal modules
-from core.src.common.time_types import Time
+from core.common.time_types import Time
 
 @dataclass
 class MissionProperties:

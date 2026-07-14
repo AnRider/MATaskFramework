@@ -7,8 +7,7 @@ from enum import Enum, auto
 from dataclasses import dataclass, field
 
 # internal modules
-from core.src.common.time_types import TimeWindow
-from assigment_base import AgentAssigned
+from core.common.time_types import TimeWindow
 
 # ENUM DATA CLASSES
 class TaskStatus(Enum):
@@ -33,6 +32,21 @@ class AgentRequirement:
             raise ValueError("agent quantity must be > 0")
         if len(self.role) == 0:
             raise ValueError("Empty role detected")
+
+@dataclass
+class AgentAssigned:
+    agent_id : int | None = None
+    agent_role : str | None = None
+
+    def is_assigned(self):
+        if self.agent_id is None:
+            return False
+        else:
+            return True
+
+@dataclass
+class TaskAssigmentInfo:
+    other_agent_assigned : list[AgentAssigned] | None = None
 
 # SECONDARY DATA CLASSES 
 @dataclass
@@ -85,6 +99,14 @@ class TaskRuntimeState:
 
     def _increase_current_try(self):
         self.current_try += 1
+
+# Task assigment:
+@dataclass 
+class TaskAssigment:
+    task_id : int
+    task_role : str
+    task_description : TaskDescription
+    task_assigment_info = TaskAssigmentInfo
 
 # MAIN DATA CLASS 
 @dataclass

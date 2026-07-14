@@ -11,11 +11,11 @@ to create a new mission plan.
 from dataclasses import field
 
 # internal modules
-from core.src.task_base import *
-from core.src.agent_base import *
-from core.src.agent_update_base import *
-from mission_data_base import MissionProperties
-from mission_data_base import PlanningPolicy
+from core.task_base import *
+from core.agent_base import *
+from core.agent_update_base import *
+from mission_manager.mission_data_base import MissionProperties
+from mission_manager.mission_data_base import PlanningPolicy
 
 class MissionManager():
     """ Stores a list of tasks info and a list of agents info """

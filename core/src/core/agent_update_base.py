@@ -4,8 +4,8 @@ from enum import Enum, auto
 from dataclasses import dataclass, field
 
 # internal modules
-from agent_base import AgentInstance
-from task_base import TaskOutcome, TaskDescription
+from core.agent_base import AgentInstance
+from core.task_base import TaskOutcome, TaskDescription
 
 # AUXILIAR DATA CLASSES 
 class Request(Enum):

@@ -8,7 +8,7 @@ for its integration in the arquitecture.
 
 # IMPORTS
 # internal modules
-from high_planner.src.high_planner_data_base import SolverProblem, SolverSolution, PlannerAdapterConfig
+from high_planner.high_planner_data_base import SolverProblem, SolverSolution, PlannerAdapterConfig
 
 
 

@@ -49,3 +49,24 @@ qtcreator-*
 
 # Catkin custom files
 CATKIN_IGNORE
+
+# Python packages
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Packaging
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Test/cache
+.pytest_cache/
+.coverage
+htmlcov/

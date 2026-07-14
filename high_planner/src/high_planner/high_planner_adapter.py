@@ -1,9 +1,9 @@
 # IMPORTS
 # internal modules
-from core.src.task_base import TaskInstance
-from core.src.agent_base import AgentInstance
-from core.src.assigment_base import TaskAssigment
-from high_planner.src.high_planner_data_base import SolverProblem, SolverSolution, PlannerAdapterConfig
+from core.task_base import TaskInstance
+from core.agent_base import AgentInstance
+from core.assigment_base import TaskAssigment
+from high_planner.high_planner_data_base import SolverProblem, SolverSolution, PlannerAdapterConfig
 
 
 
