@@ -87,7 +87,7 @@ class TaskRuntimeState:
         if self.task_status is TaskStatus.FINISHED:
             raise ValueError("Can't change status of a finished task")
         else:
-            self.task_status == new_status
+            self.task_status = new_status
 
     def add_outcome(self,new_outcome : TaskOutcome ):
         self.outcomes.append(new_outcome)
@@ -126,6 +126,9 @@ class TaskInstance:
         # Add outcome to list
         self.task_runtime_state.add_outcome(new_outcome)
 
+        # Delete current assigned agents
+        self.task_runtime_state.clear_assigned_agents()
+
         # Update task status depending on outcome type
         match new_outcome:
             case TaskOutcome.SUCCESS:
@@ -136,16 +139,13 @@ class TaskInstance:
                 self.task_runtime_state._increase_current_try()
                 if self.task_runtime_state >= self.task_properties.max_tries: 
                     self.task_runtime_state.update_task_status(TaskStatus.FINISHED)
-                    self.task_runtime_state.clear_assigned_agents()
                 else:
                     self.task_runtime_state._increase_current_try()
                     self.task_runtime_state.update_task_status(TaskStatus.PENDING)
-                    self.task_runtime_state.clear_assigned_agents()
 
             case TaskOutcome.INTERRUPTED:
                 self.task_runtime_state._increase_current_try()
                 self.task_runtime_state.update_task_status(TaskStatus.PENDING)
-                self.task_runtime_state.clear_assigned_agents()
 
             case TaskOutcome.REJECTED:
                 self.task_runtime_state.task_status = TaskStatus.PENDING

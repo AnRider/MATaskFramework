@@ -45,25 +45,12 @@ class AgentInstance:
     agent_runtime_state : AgentRuntimeState = field(default_factory=AgentRuntimeState)
     
     def update_agent_state(self, new_state : AgentRuntimeState):
+        """ Update agent instance with a different runtime state"""
         old_status : AgentStatus = self.agent_runtime_state.agent_status
-        new_status : AgentStatus = new_state.agent_status
         if old_status == AgentStatus.FINISHED:
             raise ValueError("Change state of a finished agent is not allowed")
         
-        match new_status:
-            case AgentStatus.IDLE:
-                self.agent_runtime_state.agent_status = AgentStatus.IDLE
-                self.agent_runtime_state.current_task = None
-                self.agent_runtime_state.current_role = None
-            case AgentStatus.EXECUTING:
-                self.agent_runtime_state = new_state
-
-            case AgentStatus.UNAVAILABLE:
-                self.agent_runtime_state = new_state
-
-            case AgentStatus.FINISHED:
-                # Erase from MM agent list ?
-                self.agent_runtime_state = new_state
+        self.agent_runtime_state = new_state
 
     def update_assigned_task(self, task_id : int, task_role : str = ""):
         self.agent_runtime_state.agent_status = AgentStatus.EXECUTING
@@ -71,6 +58,7 @@ class AgentInstance:
         self.agent_runtime_state.current_role = task_role
 
     def update_agent_status(self, new_status : AgentStatus):
+        """ Change agent state depending on the new agente status """
         match new_status:
             case AgentStatus.IDLE:
                 self.agent_runtime_state.agent_status = AgentStatus.IDLE
