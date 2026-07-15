@@ -19,7 +19,7 @@ from mission_manager.mission_data_base import PlanningPolicy
 class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
 
-    def __init__(self):
+    def __init__(self, initial_task_list : str = None):
         self.mission_properties : MissionProperties = MissionProperties()
         self._planning_policy : PlanningPolicy = PlanningPolicy()
         self._next_task_id : int = 1

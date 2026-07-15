@@ -1,0 +1,7 @@
+{
+    "agent_type" : "BASIC_AGENT", 
+    "agent_description" : {
+            "role_capacities" : ["BASIC_AGENT"],
+            "initial_location" : [ 0.0 , 0.0 ]
+        } 
+}
