@@ -8,6 +8,7 @@ from core.agent_base import *
 from core.task_base import *
 from core.agent_update_base import *
 from mission_manager.mission_manager_class import *
+from mission_manager.mission_data_base import *
 
 
 # create agent instance
@@ -32,6 +33,15 @@ task = TaskInstance(1, task_description, task_properties)
 
 # Instance Mission Manager
 MM = MissionManager()
+
+# 
+print("Add event to MM plannign policy")
+idle_event = PlanningEvent(to_agent_status_list=[AgentStatus.IDLE],
+                           from_agent_status_list=list(AgentStatus),
+                           event_name="idle_agent")
+
+MM._planning_policy.add_planning_event(idle_event)
+print(MM._planning_policy)
 
 # Add task and Agent to Mission Manager
 print("Add task and Agent to Mission Manager")

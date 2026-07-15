@@ -33,7 +33,7 @@ class MissionManager():
         """ Main function of process an update message from an agent """
 
         agent_id = agent_update.agent_instance.agent_id
-        old_state = self.__agents_list[agent_id].agent_runtime_state 
+        old_state = deepcopy(self.__agents_list[agent_id].agent_runtime_state)
         new_state = agent_update.agent_instance.agent_runtime_state
         print(old_state)
         print(new_state)
@@ -57,16 +57,23 @@ class MissionManager():
         # Always update agents new state
         self.update_agent_state(agent_id, new_state)
 
+        # Check planning events last so info is already updated for calling High Planner
+        self.check_plan_policy(agent_update, old_state)
+
     def call_high_planner(self):
         # TODO
+        print("Calling High Planner")
         pass    
 
     # SECUNDARY FUNCTIONALITIES ------------
     # Planning:
-    def check_plan_policy():
+    def check_plan_policy(self,update : AgentUpdate, 
+                               old_agent_state : AgentRuntimeState):
         """ Checks the info received from agents and compare it to the 
         events that trigger replanning """
-        # TODO 
+        if self._planning_policy.check_planning_events(update, old_agent_state):
+            self.call_high_planner()
+        
 
     # Agent runtime state update:
     def update_agent_state(self, agent_id : int, new_agent_state : AgentRuntimeState):
