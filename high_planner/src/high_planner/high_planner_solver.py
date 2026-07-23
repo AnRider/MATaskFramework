@@ -14,7 +14,7 @@ from high_planner.high_planner_data_base import *
 
 class HighPlannerSolver():
     
-    def __int__(self):
+    def __init__(self):
         pass
 
     def solve_task_allocation(self, problem : SolverProblem, solver_config : SolverConfig) -> SolverSolution:
