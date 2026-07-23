@@ -8,14 +8,18 @@ for its integration in the arquitecture.
 
 # IMPORTS
 # internal modules
-from high_planner.high_planner_data_base import SolverProblem, SolverSolution, PlannerAdapterConfig
+from high_planner.high_planner_data_base import *
 
 
 
 class HighPlannerSolver():
     
-    def solve_task_allocation(problem : SolverProblem):
+    def __int__(self):
+        pass
+
+    def solve_task_allocation(self, problem : SolverProblem, solver_config : SolverConfig) -> SolverSolution:
         """ Call function for """
+        
         plan : SolverSolution
 
         # Add algorithm call

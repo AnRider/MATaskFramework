@@ -10,6 +10,11 @@ class PlannerAdapterConfig:
     and specific High Planner solver used """
     pass
 
+@dataclass
+class SolverConfig:
+    """ Input configuration parameters for solver functionalities """
+    pass
+
 @dataclass 
 class SolverProblem:
     """ Input parameters of specific High Planner solver used """
