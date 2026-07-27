@@ -106,9 +106,9 @@ class TaskRuntimeState:
 @dataclass 
 class TaskAssigment:
     task_id : int
-    task_role : str
-    task_description : TaskDescription
-    task_assigment_info = TaskAssigmentInfo
+    task_role : str = ""
+    task_description : TaskDescription = field(default_factory=TaskDescription)
+    task_assigment_info : TaskAssigmentInfo = field(default_factory=TaskAssigmentInfo)
 
 # MAIN DATA CLASS 
 @dataclass

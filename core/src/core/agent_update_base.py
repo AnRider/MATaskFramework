@@ -28,5 +28,4 @@ class OutcomeUpdate:
 @dataclass
 class AgentUpdate:
     agent_instance : AgentInstance = field(default_factory=AgentInstance) 
-    task_request : TaskRequest | None = None
     outcome_update : OutcomeUpdate | None = None
