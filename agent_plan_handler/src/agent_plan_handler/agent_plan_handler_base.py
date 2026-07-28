@@ -68,7 +68,7 @@ class AgentPlanHandler:
     # Specified communication functions are defined in derived clases:
     def sent_update(self, outcome_update : OutcomeUpdate | None = None):
         update_msg = self.create_update(outcome_update)
-
+        print(update_msg)
         # Missing the communication functions, it should be specified in derived class
 
         print("Update sended")
@@ -91,3 +91,21 @@ class AgentPlanHandler:
         #TODO
 
         pass
+
+    # Internal class methods
+    def __repr__(self) -> str:
+        lines = []
+
+        for name, value in self.__dict__.items():
+            if isinstance(value, dict):
+                items = ",\n        ".join(
+                    f"{k!r}: {v!r}"
+                    for k, v in value.items()
+                )
+                value_repr = "{\n        " + items + "\n    }"
+            else:
+                value_repr = repr(value)
+
+            lines.append(f"    {name}={value_repr}")
+
+        return f"{self.__class__.__name__}(\n" + ",\n".join(lines) + "\n)"
