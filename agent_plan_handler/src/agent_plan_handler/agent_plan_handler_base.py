@@ -34,6 +34,7 @@ class AgentPlanHandler:
 
         self._len_assigment_queue : int = 0
 
+        self.current_task_assigned : TaskAssigment | None = None
         # Update Mission Manager of new agent:
 
     # Internal functions for creating and processing messages for external communication
@@ -56,12 +57,12 @@ class AgentPlanHandler:
         # When oucome received always sent an update to MM
         self.sent_update(outcome_update)
 
+        self.clear_current_task()
+
     def process_task_assigment(self, assigments : list[TaskAssigment] ):
         """ Process assigment queue message """
         # For now receive a new assigment means discard old queue
         self.task_assigment_queue[:] = assigments
-
-        self._len_assigment_queue = len(assigments)
 
         self.execute_plan()
 
@@ -91,6 +92,11 @@ class AgentPlanHandler:
         #TODO
 
         pass
+
+    def clear_current_task(self):
+        self.agent_instance.agent_runtime_state.current_task = None
+        self.agent_instance.agent_runtime_state.current_role = None
+        self.agent_instance.agent_runtime_state.agent_status = AgentStatus.IDLE
 
     # Internal class methods
     def __repr__(self) -> str:

@@ -5,29 +5,49 @@ class TryFinally(py_trees.composites.Composite):
 
     def __init__(self):
         self.phase : str = "try"
-        self.try_result : Status | None = None
-        super().__init__("TryFinally")
+        self.try_result = None
+        name = "TryFinally"
+        super().__init__(name)
+
+        self.blackboard = self.attach_blackboard_client(name=name)
+
+        self.blackboard.register_key(
+            key="try_result",
+            access=py_trees.common.Access.WRITE
+        )
 
 
     def tick(self):
-
+        # Run 'try' branch until result        
         if self.phase == "try":
+            print("Ticking try")
+            for node in self.children[0].tick():
+                yield node
 
-            status = self.children[0].tick()
+            if self.children[0].status == Status.RUNNING:
+                self.status = Status.RUNNING
+                yield self
+                return
 
-            # Do nothing while running
-            if status == Status.RUNNING:
-                return Status.RUNNING
-
-            # When "try" node finished, save the result and excecute "finally" node
-            self.try_result = status
+            self.try_result = self.children[0].status
+            self.blackboard.try_result = self.try_result
             self.phase = "finally"
 
-        else:
-            status = self.children[1].tick()
+        # After 'try' branch, run 'finally' branch regardless of 'try' result
+        print("Ticking finally")
+        for node in self.children[1].tick():
+            yield node
 
-            if status == Status.RUNNING:
-                return Status.RUNNING
+        if self.children[1].status == Status.RUNNING:
+            self.status = Status.RUNNING
+            yield self
+            return
 
-        # Return status from "try" node
-        return self.try_result
+        # Return 'try' result
+        self.status = self.try_result
+
+        # Reinicialize 'phase' for next iteration.
+        self.phase = "try"
+
+        return
+        
