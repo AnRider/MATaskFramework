@@ -20,7 +20,7 @@ class TryFinally(py_trees.composites.Composite):
     def tick(self):
         # Run 'try' branch until result        
         if self.phase == "try":
-            print("Ticking try")
+            #print("Ticking try")
             for node in self.children[0].tick():
                 yield node
 
@@ -34,7 +34,7 @@ class TryFinally(py_trees.composites.Composite):
             self.phase = "finally"
 
         # After 'try' branch, run 'finally' branch regardless of 'try' result
-        print("Ticking finally")
+        #print("Ticking finally")
         for node in self.children[1].tick():
             yield node
 

@@ -1,13 +1,13 @@
 import py_trees
 
-from agent_plan_handler.behaviour_trees.behaviours import general_execution_behaviours
+from agent_plan_handler.behaviour_trees.behaviours import sim_exc_behaviours
 
-def simple_task_simulation(task_duration : int = 10):
+def simple_task_simulation(task_duration : int = 10, p_success : float = 0.8):
 
-    exc_root = py_trees.composites.Sequence("SimpleTaskExecution",memory=True)
+    exc_root = py_trees.composites.Sequence("SimpleTaskSimulation",memory=True)
 
-    exc_root.add_children([general_execution_behaviours.GoToTask(), 
-                           general_execution_behaviours.SimulateTaskExecution(max_duration=task_duration)
-                        ])
-
+    exc_root.add_children([ sim_exc_behaviours.SimFixedDuration(task_duration),
+                            sim_exc_behaviours.SimProbOutcome(p_success)
+                          ])
+    
     return exc_root

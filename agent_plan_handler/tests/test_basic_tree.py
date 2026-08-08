@@ -12,10 +12,11 @@ a_description = AgentDescription(role_capacities = ["base"])
 #agent = AgentInstance(1,a_description)
 
 task = TaskAssigment(3)
+task2 = TaskAssigment(4)
 
 # Create AgentPlanHandler
 plan_handler = AgentPlanHandler(agent_id=1,description = a_description)
-plan_handler.process_task_assigment([task])
+plan_handler.process_task_assigment([task,task2])
 
 tree = create_root_tree(plan_handler)
 

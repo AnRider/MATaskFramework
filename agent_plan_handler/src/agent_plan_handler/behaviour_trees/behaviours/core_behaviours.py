@@ -1,14 +1,17 @@
+# IMPORTS
+# standard libraries 
 import py_trees
 from py_trees.common import Status
 
+# internal modules
 from core.agent_base import AgentStatus
 from core.task_base import TaskAssigment, TaskOutcome
 from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
 
-class WaitAssigment(py_trees.behaviour.Behaviour):
+class WaitAssignment(py_trees.behaviour.Behaviour):
 
     def __init__(self,agent_plan_handler):
-        super().__init__("SentOutcome")
+        super().__init__("WaitAssignment")
         self.aph : AgentPlanHandler = agent_plan_handler
 
     def update(self):
@@ -20,10 +23,10 @@ class WaitAssigment(py_trees.behaviour.Behaviour):
             
         return Status.RUNNING
 
-class AskAssigment(py_trees.behaviour.Behaviour):
+class CheckAssignment(py_trees.behaviour.Behaviour):
 
     def __init__(self,agent_plan_handler):
-        super().__init__("AskAssigment")
+        super().__init__("CheckAssignment")
         self.aph : AgentPlanHandler = agent_plan_handler
 
     def update(self):
@@ -32,10 +35,10 @@ class AskAssigment(py_trees.behaviour.Behaviour):
         return Status.SUCCESS
 
 
-class AcceptAssigment(py_trees.behaviour.Behaviour):
+class AcceptAssignment(py_trees.behaviour.Behaviour):
 
     def __init__(self,agent_plan_handler):
-        super().__init__("AcceptAssigment")
+        super().__init__("AcceptAssignment")
         self.aph : AgentPlanHandler = agent_plan_handler
 
     def update(self):
@@ -59,20 +62,34 @@ class AcceptAssigment(py_trees.behaviour.Behaviour):
         return Status.SUCCESS
 
 
-class RejectAssigment(py_trees.behaviour.Behaviour):
+class RejectAssignment(py_trees.behaviour.Behaviour):
 
     def __init__(self,agent_plan_handler):
-        super().__init__("RejectAssigment")
+        super().__init__("RejectAssignment")
         self.aph : AgentPlanHandler = agent_plan_handler
 
     def update(self):
         print("Task rejected")
         return Status.FAILURE
 
-class SentOutcome(py_trees.behaviour.Behaviour):
+class SendUpdate(py_trees.behaviour.Behaviour):
 
     def __init__(self,agent_plan_handler):
-        name = "SentOutcome"
+        name = "SendUpdate"
+        super().__init__(name)
+        self.aph : AgentPlanHandler = agent_plan_handler
+
+    def update(self):
+        print("Sending update to Mission Manager")
+
+        self.aph.sent_update(outcome)
+
+        return Status.SUCCESS
+
+class SendOutcome(py_trees.behaviour.Behaviour):
+
+    def __init__(self,agent_plan_handler):
+        name = "SendOutcome"
         super().__init__(name)
         self.aph : AgentPlanHandler = agent_plan_handler
 
@@ -82,7 +99,6 @@ class SentOutcome(py_trees.behaviour.Behaviour):
             key="try_result",
             access=py_trees.common.Access.READ
         )
-        
 
     def update(self):
         print("Sending Outcome to Mission Manager")
