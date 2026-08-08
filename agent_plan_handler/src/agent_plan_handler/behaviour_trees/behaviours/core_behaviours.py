@@ -1,12 +1,17 @@
 # IMPORTS
 # standard libraries 
+# Avoid circular imports by importing AgentPlanHandler only during type checking
+from __future__ import annotations
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
+
 import py_trees
 from py_trees.common import Status
 
 # internal modules
 from core.agent_base import AgentStatus
 from core.task_base import TaskAssigment, TaskOutcome
-from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
 
 class WaitAssignment(py_trees.behaviour.Behaviour):
 

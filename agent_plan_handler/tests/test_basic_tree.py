@@ -1,3 +1,5 @@
+# IMPORTS
+# standard libraries 
 import py_trees
 import time
 
@@ -18,7 +20,8 @@ task2 = TaskAssigment(4)
 plan_handler = AgentPlanHandler(agent_id=1,description = a_description)
 plan_handler.process_task_assigment([task,task2])
 
-tree = create_root_tree(plan_handler)
+root = create_root_tree(plan_handler)
+tree = py_trees.trees.BehaviourTree(root)
 
 print_tree(tree)
 

@@ -10,11 +10,13 @@ Each agent has its own posible actions and parameters so this class defines
 """
 # IMPORTS
 # standard libraries 
+from py_trees.trees import BehaviourTree
 
 # internal modules
 from core.agent_base import *
 from core.agent_update_base import *
 from core.task_base import TaskAssigment
+from agent_plan_handler.behaviour_trees.root_tree import create_root_tree
 
 class AgentPlanHandler:
     def __init__(self, description : AgentDescription, agent_id : int | None = None ):
@@ -32,10 +34,10 @@ class AgentPlanHandler:
         #Start with empty task assigned queue:
         self.task_assigment_queue : list[TaskAssigment] = [] 
 
-        self._len_assigment_queue : int = 0
-
         self.current_task_assigned : TaskAssigment | None = None
-        # Update Mission Manager of new agent:
+
+        self.BT = self.create_behaviour_tree()
+
 
     # Internal functions for creating and processing messages for external communication
     def get_agent_id(self):
@@ -73,8 +75,6 @@ class AgentPlanHandler:
         # For now receive a new assigment means discard old queue
         self.task_assigment_queue[:] = assigments
 
-        self.execute_plan()
-
     # Specified communication functions are defined in derived clases:
     def sent_update(self, update : AgentUpdate):
         # Missing the communication functions, it should be specified in derived class
@@ -91,11 +91,10 @@ class AgentPlanHandler:
         self.process_task_assigment(assigments)
 
     # MAIN FUNCTIONALITY
-    def execute_plan(self):
-        """ """
-        #TODO
-
-        pass
+    def create_behaviour_tree(self):
+        """ Create the agent BT as a Behaviour Tree """
+        root = create_root_tree(self)
+        return BehaviourTree(root)
 
     def clear_current_task(self):
         self.agent_instance.agent_runtime_state.current_task = None

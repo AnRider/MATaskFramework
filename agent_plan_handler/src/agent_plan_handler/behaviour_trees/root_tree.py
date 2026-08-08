@@ -25,7 +25,7 @@ def create_root_tree(agent_plan_handler):
     root.add_children([initial_assigment_subtree,
                        try_finally])
 
-    return py_trees.trees.BehaviourTree(root)
+    return root
 
 def print_tree(tree : py_trees.trees.BehaviourTree):
     print(py_trees.display.unicode_tree(tree.root))
