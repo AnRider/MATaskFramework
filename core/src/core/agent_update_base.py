@@ -4,7 +4,7 @@ from enum import Enum, auto
 from dataclasses import dataclass, field
 
 # internal modules
-from core.agent_base import AgentInstance
+from core.agent_base import AgentRuntimeState
 from core.task_base import TaskOutcome, TaskDescription
 
 # AUXILIAR DATA CLASSES 
@@ -21,11 +21,12 @@ class TaskRequest:
 
 @dataclass
 class OutcomeUpdate:
-    task_id : int = 0
-    outcome : TaskOutcome | None = None
+    task_id  : int                        # Task refered
+    agent_id : int                        # Agent that send the outcome
+    outcome  : TaskOutcome                # Task outcome  
 
 # MAIN DATA CLASS 
 @dataclass
 class AgentUpdate:
-    agent_instance : AgentInstance = field(default_factory=AgentInstance) 
-    outcome_update : OutcomeUpdate | None = None
+    agent_id : int                        # Agent that send the update
+    runtime_state : AgentRuntimeState     # Current state of agent

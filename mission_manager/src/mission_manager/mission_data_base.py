@@ -24,7 +24,7 @@ class PlanningEvent:
     def match(self, update : AgentUpdate, 
                     old_agent_state : AgentRuntimeState) -> bool:
         old_agent_status = old_agent_state.agent_status
-        new_agent_status = update.agent_instance.agent_runtime_state.agent_status
+        new_agent_status = update.runtime_state.agent_status
 
         if (((old_agent_status in self.from_agent_status_list)) 
             and 

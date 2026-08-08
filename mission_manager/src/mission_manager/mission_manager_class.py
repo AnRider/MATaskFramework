@@ -44,19 +44,20 @@ class MissionManager():
 
             # TODO: check agents assigned == agent_required
 
-        # if the message includes an outcome update - update lasy task finished
-        if agent_update.outcome_update != None:
-            self.receive_outcome(agent_update.outcome_update)
-
-        # if the message includes a task request, excecute it
-        if agent_update.task_request != None:
-            self.process_task_request(agent_update.task_request)
-
         # Always update agents new state
         self.update_agent_state(agent_id, new_state)
 
         # Check planning events last so info is already updated for calling High Planner
         self.check_plan_policy(agent_update, old_state)
+
+    # Process outcome update
+    def process_outcome_update(self, outcome_update : OutcomeUpdate):
+        """ Function for processing outcomes updates """
+        self.__tasks_list[outcome_update.task_id].add_outcome(outcome_update.outcome)
+
+    # Process task request
+    def process_task_request(task_request : TaskRequest):
+        pass # TODO
 
     # SECUNDARY FUNCTIONALITIES ------------
     # Comunication functions:
@@ -68,9 +69,15 @@ class MissionManager():
         pass    
 
     def receive_agent_update(self):
-        """ Receive comunication from agent.
+        """ Receive update message of agent's runtime state.
             Comunications are implemented by derived clases """
         print("Received agent update")
+        pass
+
+    def receive_outcome_update (self, outcome_update : OutcomeUpdate):
+        """ Receive outcome update message.
+            Comunications are implemented by derived clases """
+        print("Received task request")
         pass
 
     def receive_task_request(self):
@@ -103,15 +110,6 @@ class MissionManager():
     def clear_task_assigments(self, task_id : int):
         task_instance: TaskInstance = self.__tasks_list_list[task_id]
         task_instance.task_runtime_state.clear_assigned_agents()
-
-    def receive_outcome(self, outcome_update : OutcomeUpdate):
-        """ Function for processing outcomes updates """
-        self.__tasks_list[outcome_update.task_id].add_outcome(outcome_update.outcome)
-
-
-    # Process task request
-    def process_task_request(task_request : TaskRequest):
-        pass # TODO
     
     def check_new_assigment(self, old_state : AgentRuntimeState, new_state : AgentRuntimeState):
         print(f"current_task {old_state.current_task}, new: {new_state.current_task} ")
