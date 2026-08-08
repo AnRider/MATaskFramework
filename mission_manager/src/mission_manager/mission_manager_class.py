@@ -26,8 +26,6 @@ class MissionManager():
         self.__tasks_list : dict[ int : TaskInstance] = {}
         self.__agents_list : dict[ int : AgentInstance] = {}
 
-    # Comunications are implemented by derived clases or external adapters.
-
     # MAIN FUNCTIONALITIES ----------------
     def process_agent_update(self, agent_update : AgentUpdate):
         """ Main function of process an update message from an agent """
@@ -60,12 +58,27 @@ class MissionManager():
         # Check planning events last so info is already updated for calling High Planner
         self.check_plan_policy(agent_update, old_state)
 
+    # SECUNDARY FUNCTIONALITIES ------------
+    # Comunication functions:
+    # Comunications are implemented by derived clases or external adapters.
     def call_high_planner(self):
-        # TODO
+        """ Send comunication to high planner.
+            Comunications are implemented by derived clases """
         print("Calling High Planner")
         pass    
 
-    # SECUNDARY FUNCTIONALITIES ------------
+    def receive_agent_update(self):
+        """ Receive comunication from agent.
+            Comunications are implemented by derived clases """
+        print("Received agent update")
+        pass
+
+    def receive_task_request(self):
+        """ Receive task creation / modification request.
+            Comunications are implemented by derived clases """
+        print("Received task request")
+        pass
+
     # Planning:
     def check_plan_policy(self,update : AgentUpdate, 
                                old_agent_state : AgentRuntimeState):
