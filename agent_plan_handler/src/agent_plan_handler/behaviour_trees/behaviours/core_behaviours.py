@@ -82,7 +82,8 @@ class SendUpdate(py_trees.behaviour.Behaviour):
     def update(self):
         print("Sending update to Mission Manager")
 
-        self.aph.sent_update(outcome)
+        update = self.aph.create_update()
+        self.aph.sent_update(update)
 
         return Status.SUCCESS
 
@@ -116,7 +117,7 @@ class SendOutcome(py_trees.behaviour.Behaviour):
         print(f"Tree result: {tree_result}, task outcome : {outcome}")
 
         # Process (and send) outcome
-        self.aph.process_task_outcome(outcome)
+        self.aph.finnish_task(outcome)
 
         # Continue tree 
         print("Continuing tree")

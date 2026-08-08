@@ -48,16 +48,25 @@ class AgentPlanHandler:
 
         return update
 
-    def process_task_outcome(self, outcome : TaskOutcome):
+    def create_outcome_update(self, task : int, outcome : TaskOutcome):
         """ Process new outcome of current task """
-        task = self.agent_instance.agent_runtime_state.current_task
-
         outcome_update = OutcomeUpdate(task_id = task, outcome=outcome)
 
-        # When oucome received always sent an update to MM
-        self.sent_update(outcome_update)
+        return outcome_update
 
+    def finnish_task(self, outcome : TaskOutcome):
+        # Save task finished
+        task = self.agent_instance.agent_runtime_state.current_task
+
+        # Return agent state to IDLE
         self.clear_current_task()
+
+        # Create update message with task outcome
+        outcome_up = self.create_outcome_update(task,outcome)
+        up = self.create_update(outcome_up)
+
+        # Send update 
+        self.sent_update(up)
 
     def process_task_assigment(self, assigments : list[TaskAssigment] ):
         """ Process assigment queue message """
@@ -67,17 +76,12 @@ class AgentPlanHandler:
         self.execute_plan()
 
     # Specified communication functions are defined in derived clases:
-    def sent_update(self, outcome_update : OutcomeUpdate | None = None):
-        update_msg = self.create_update(outcome_update)
-        print(update_msg)
+    def sent_update(self, update : AgentUpdate):
         # Missing the communication functions, it should be specified in derived class
-
         print("Update sended")
+        #print(update)
         pass
 
-    def receive_task_outcome(self):
-        # Needed only if outcome comes externaly
-        pass
 
     def receive_task_assigment(self, assigments : list[TaskAssigment]):
         print("Received task assigment")
