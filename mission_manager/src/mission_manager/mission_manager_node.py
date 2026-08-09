@@ -6,7 +6,8 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 # internal modules
-from mission_manager_class import MissionManager
+from mission_manager.mission_manager_class import MissionManager
+from interfaces.msg import AgentUpdate, OutcomeUpdate
 
 class MissionManagerNode(MissionManager,Node):
     def __init__(self):
@@ -21,7 +22,14 @@ class MissionManagerNode(MissionManager,Node):
 
         # Subcription to agent update topic
         self.agent_update_subscription = self.create_subscription(
-            msg_type=String,
+            msg_type=AgentUpdate,
+            topic="topic",
+            callback=self.receive_agent_update,
+            qos_profile=10)
+
+        # Subcription to outcome update topic
+        self.outcome_update_subscription = self.create_subscription(
+            msg_type=OutcomeUpdate,
             topic="topic",
             callback=self.receive_agent_update,
             qos_profile=10)
