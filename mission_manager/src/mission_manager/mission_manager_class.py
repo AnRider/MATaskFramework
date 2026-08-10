@@ -8,6 +8,10 @@ to create a new mission plan.
 
 # IMPORTS
 from copy import deepcopy
+import logging
+from pathlib import Path
+from datetime import datetime
+from sys import stdout
 
 # internal modules
 from core.task_base import *
@@ -16,33 +20,61 @@ from core.agent_update_base import *
 from mission_manager.mission_data_base import MissionProperties
 from mission_manager.mission_data_base import PlanningPolicy
 
+# Logger constant configuration
+# .../src/mission_manager/
+LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+LOG_FILE = LOG_DIR / f"mission_manager_{timestamp}.log"
+
 class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
 
-    def __init__(self, initial_task_list : str = None):
+    def __init__(self, initial_task_list : str = None, logger = None):
+        # Logger configuration
+        if logger is not None:
+            # Use logger provided by the derived class (e.g. ROS logger)
+            self.logger = logger
+        else:
+            # If no logger is provided, use Python's standard logging
+            self.logger = logging.getLogger("Mission Manager")
+            logging.basicConfig(
+                level=logging.DEBUG,
+                format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
+                datefmt="%Y/%m/%d %H:%M:%S:%MS",
+                handlers=[
+                    logging.StreamHandler(stdout),
+                    logging.FileHandler(LOG_FILE)
+                ]
+            )
+
+        self.logger.debug("Creating Mission Manager instance")
+        
         self.mission_properties : MissionProperties = MissionProperties()
         self._planning_policy : PlanningPolicy = PlanningPolicy()
         self._next_task_id : int = 1
         self._tasks_list : dict[ int : TaskInstance] = {}
         self._agents_list : dict[ int : AgentInstance] = {}
 
+        self.logger.info("Mission Manager instanced")
+
+
     # MAIN FUNCTIONALITIES ----------------
     def process_agent_update(self, agent_update : AgentUpdate):
-        """ Main function of process an update message from an agent """
-
+        """ Main function of process an update message from an agent """   
         agent_id = agent_update.agent_id
+        self.logger.debug(f"Processing update from agent {agent_id}")
+
         old_state = deepcopy(self._agents_list[agent_id].agent_runtime_state)
         new_state = agent_update.runtime_state
-        print(old_state)
-        print(new_state)
-        # call_event = self.check_plan_policy()
         
         current_task = agent_update.runtime_state.current_task
         # If a task is newly assigned, update that task state
-        if current_task is not None and self.check_new_assigment(old_state, new_state):
-            print("New task assigned")
-            self.assign_agent2task(agent_id = agent_id, task_id = new_state.current_task, agent_role = new_state.current_role)
-
+        if self.check_new_assigment(old_state, new_state):
+            task_assigned = new_state.current_task
+            role_assigned = new_state.current_role
+            self.assign_agent2task(agent_id = agent_id, task_id = task_assigned, agent_role = role_assigned)
+            self.logger.info(f"Task {task_assigned} has been assigned to agent {agent_id} with role {role_assigned}")
             # TODO: check agents assigned == agent_required
 
         # Always update agents new state
@@ -54,9 +86,9 @@ class MissionManager():
     # Process outcome update
     def process_outcome_update(self, outcome_update : OutcomeUpdate):
         """ Function for processing outcomes updates """
-        self._tasks_list[outcome_update.task_id].add_outcome(outcome_update.outcome)
-        print("Task updated:")
-        print(self._tasks_list[outcome_update.task_id])
+        task_id = outcome_update.task_id
+        self.logger.debug(f"Processing outcome update for task {task_id}")
+        self._tasks_list[task_id].add_outcome(outcome_update.outcome)
 
     # Process task request
     def process_task_request(task_request : TaskRequest):
@@ -68,25 +100,21 @@ class MissionManager():
     def call_high_planner(self):
         """ Send comunication to high planner.
             Comunications are implemented by derived clases """
-        print("Calling High Planner")
         pass    
 
     def receive_agent_update(self):
         """ Receive update message of agent's runtime state.
             Comunications are implemented by derived clases """
-        print("Received agent update")
         pass
 
     def receive_outcome_update (self, outcome_update : OutcomeUpdate):
         """ Receive outcome update message.
             Comunications are implemented by derived clases """
-        print("Received task request")
         pass
 
     def receive_task_request(self):
         """ Receive task creation / modification request.
             Comunications are implemented by derived clases """
-        print("Received task request")
         pass
 
     # Planning:
@@ -115,8 +143,11 @@ class MissionManager():
         task_instance.task_runtime_state.clear_assigned_agents()
     
     def check_new_assigment(self, old_state : AgentRuntimeState, new_state : AgentRuntimeState):
-        print(f"current_task {old_state.current_task}, new: {new_state.current_task} ")
-        if new_state.current_task != old_state.current_task :#and new_state.agent_status == AgentStatus.EXECUTING:
+        self.logger.debug(f"current_task {old_state.current_task}, new: {new_state.current_task} ")
+        new_task_id = new_state.current_task
+        old_task_id = old_state.current_task
+
+        if (new_task_id is not None) and (new_task_id != old_task_id):
             return True
         else:
             return False

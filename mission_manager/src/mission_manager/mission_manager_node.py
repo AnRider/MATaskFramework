@@ -14,8 +14,8 @@ from core.agent_update_base import AgentUpdate, OutcomeUpdate
 
 class MissionManagerNode(MissionManager,Node):
     def __init__(self):
-        MissionManager.__init__(self)
         Node.__init__(self, "mission_manager")
+        MissionManager.__init__(self)
 
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(
@@ -49,35 +49,35 @@ class MissionManagerNode(MissionManager,Node):
     # Publish 
     def call_high_planner(self):
         """ Send comunication to high planner via ros topic """
-        print("Calling High Planner")
+        self.logger.info("Calling High Planner")
 
         # Message creationg from current Mission Manager Information
-        #start = perf_counter()
+        start = perf_counter()
+
         call_msg = HighPlannerCall()
         call_msg.mission_propieties = self.mission_properties.to_json()
         call_msg.task_list = [task.to_json() for task in self._tasks_list.values()]
         call_msg.agent_list = [agent.to_json() for agent in self._agents_list.values()]
 
-        #print(f"Execution time (ms) : {(perf_counter() - start) * 1000}")
-        #print(call_msg)
-
         # Pubish in High Planner call topic
         self.MM_publisher.publish(call_msg)
+
+        self.logger.debug(f"Time needed to create and publish call message (ms) : {(perf_counter() - start) * 1000}")
 
     # Subcribe
     def receive_agent_update(self, update_msg : AgentUpdateMsg):
         """ Receive comunication from agent via ros topic """
-        print("Received agent update")
+        self.logger.info("Received agent update")
         update = AgentUpdate.from_json(update_msg)
         self.process_agent_update(update)
 
     def receive_outcome_update(self, outcome_msg : OutcomeUpdateMsg):
         """ Receive task creation / modification request via ros topic """
-        print("Received task request")
+        self.logger.info("Received task request")
         outcome_update = OutcomeUpdate.from_json(outcome_msg)
         self.process_outcome_update(outcome_update)
 
     def receive_task_request(self, request_msg):
         """ Receive task creation / modification request via ros topic """
-        print("Received task request")
+        self.logger.info("Received task request")
         pass
