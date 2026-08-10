@@ -6,8 +6,8 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 # internal modules
-from mission_manager.mission_manager_class import MissionManager
-from interfaces.msg import AgentUpdate, OutcomeUpdate
+from mission_manager_class import MissionManager
+from interfaces.msg import HighPlannerCall, AgentUpdate, OutcomeUpdate
 
 class MissionManagerNode(MissionManager,Node):
     def __init__(self):
@@ -16,9 +16,9 @@ class MissionManagerNode(MissionManager,Node):
 
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(
-            msg_type=String, 
-            topic='topic', 
-            qos_profile=10)
+            msg_type=HighPlannerCall, 
+            topic='HighPlannerCall', 
+            qos_profile=3)
 
         # Subcription to agent update topic
         self.agent_update_subscription = self.create_subscription(
@@ -43,6 +43,11 @@ class MissionManagerNode(MissionManager,Node):
     def call_high_planner(self):
         """ Send comunication to high planner via ros topic """
         print("Calling High Planner")
+        print(f"Mission propieties {self.mission_properties.__str__}")
+        print(f"Task list {self.__tasks_list.__str__}")
+        print(f"Task 1 {self.__tasks_list[1].__str__}")
+
+
         pass
 
     # Subcribe

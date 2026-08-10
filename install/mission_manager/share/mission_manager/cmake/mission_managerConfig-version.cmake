@@ -1,0 +1,1 @@
+/home/angela/TFG/MATaskFramework/ros2_ws/src/build/mission_manager/ament_cmake_core/mission_managerConfig-version.cmake

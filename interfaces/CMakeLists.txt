@@ -11,6 +11,7 @@ find_package(rosidl_default_generators REQUIRED)
 
 # Custom messages
 set(msg_files
+  "msg/HighPlannerCall.msg"
   "msg/AgentUpdate.msg"
   "msg/OutcomeUpdate.msg"
 )

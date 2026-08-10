@@ -7,9 +7,10 @@ from rich.tree import Tree
 from core.agent_base import *
 from core.task_base import *
 from core.agent_update_base import *
+from .mission_manager_class import *
 from mission_manager.mission_manager_class import *
+from mission_manager.mission_manager_node import *
 from mission_manager.mission_data_base import *
-
 
 # create agent instance
 agent_description = AgentDescription()
@@ -32,7 +33,7 @@ task = TaskInstance(1, task_description, task_properties)
 #print(task)
 
 # Instance Mission Manager
-MM = MissionManager()
+MM = MissionManagerNode()
 
 # 
 print("Add event to MM plannign policy")
@@ -52,7 +53,7 @@ MM.add_agent(agent)
 # Assigning task and update state
 print("Assigning task and update state")
 agent.update_assigned_task(task_id = 1)
-agent_update = AgentUpdate(agent)
+agent_update = AgentUpdate(agent_id=agent.agent_id, runtime_state=agent.agent_runtime_state)
 print(agent)
 print(MM)
 MM.process_agent_update(agent_update = agent_update)
@@ -61,8 +62,12 @@ print(MM)
 
 # Finish task and update the outcome
 print("Finish task and update the outcome")
+print("Updating outcome")
+outcome = OutcomeUpdate(agent.agent_runtime_state.current_task, agent.agent_id,
+                        TaskOutcome.SUCCESS)
+MM.process_outcome_update(outcome)
 agent.update_agent_status(AgentStatus.IDLE)
-agent_update = AgentUpdate(agent, outcome_update=OutcomeUpdate(1,TaskOutcome.SUCCESS))
+agent_update = AgentUpdate(agent_id=agent.agent_id, runtime_state=agent.agent_runtime_state)
 MM.process_agent_update(agent_update = agent_update)
 MM.print_agents()
 MM.print_tasks()

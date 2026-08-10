@@ -30,9 +30,9 @@ class MissionManager():
     def process_agent_update(self, agent_update : AgentUpdate):
         """ Main function of process an update message from an agent """
 
-        agent_id = agent_update.agent_instance.agent_id
+        agent_id = agent_update.agent_id
         old_state = deepcopy(self.__agents_list[agent_id].agent_runtime_state)
-        new_state = agent_update.agent_instance.agent_runtime_state
+        new_state = agent_update.runtime_state
         print(old_state)
         print(new_state)
         # call_event = self.check_plan_policy()
@@ -54,6 +54,8 @@ class MissionManager():
     def process_outcome_update(self, outcome_update : OutcomeUpdate):
         """ Function for processing outcomes updates """
         self.__tasks_list[outcome_update.task_id].add_outcome(outcome_update.outcome)
+        print("Task updated:")
+        print(self.__tasks_list[outcome_update.task_id])
 
     # Process task request
     def process_task_request(task_request : TaskRequest):
