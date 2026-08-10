@@ -23,22 +23,23 @@ class MissionManager():
         self.mission_properties : MissionProperties = MissionProperties()
         self._planning_policy : PlanningPolicy = PlanningPolicy()
         self._next_task_id : int = 1
-        self.__tasks_list : dict[ int : TaskInstance] = {}
-        self.__agents_list : dict[ int : AgentInstance] = {}
+        self._tasks_list : dict[ int : TaskInstance] = {}
+        self._agents_list : dict[ int : AgentInstance] = {}
 
     # MAIN FUNCTIONALITIES ----------------
     def process_agent_update(self, agent_update : AgentUpdate):
         """ Main function of process an update message from an agent """
 
         agent_id = agent_update.agent_id
-        old_state = deepcopy(self.__agents_list[agent_id].agent_runtime_state)
+        old_state = deepcopy(self._agents_list[agent_id].agent_runtime_state)
         new_state = agent_update.runtime_state
         print(old_state)
         print(new_state)
         # call_event = self.check_plan_policy()
         
+        current_task = agent_update.runtime_state.current_task
         # If a task is newly assigned, update that task state
-        if self.check_new_assigment(old_state, new_state):
+        if current_task is not None and self.check_new_assigment(old_state, new_state):
             print("New task assigned")
             self.assign_agent2task(agent_id = agent_id, task_id = new_state.current_task, agent_role = new_state.current_role)
 
@@ -53,9 +54,9 @@ class MissionManager():
     # Process outcome update
     def process_outcome_update(self, outcome_update : OutcomeUpdate):
         """ Function for processing outcomes updates """
-        self.__tasks_list[outcome_update.task_id].add_outcome(outcome_update.outcome)
+        self._tasks_list[outcome_update.task_id].add_outcome(outcome_update.outcome)
         print("Task updated:")
-        print(self.__tasks_list[outcome_update.task_id])
+        print(self._tasks_list[outcome_update.task_id])
 
     # Process task request
     def process_task_request(task_request : TaskRequest):
@@ -100,17 +101,17 @@ class MissionManager():
     # Agent runtime state update:
     def update_agent_state(self, agent_id : int, new_agent_state : AgentRuntimeState):
         """ Update an agent state during runtime """
-        agent_instance: AgentInstance = self.__agents_list[agent_id]
+        agent_instance: AgentInstance = self._agents_list[agent_id]
         agent_instance.update_agent_state(new_agent_state) 
 
     def assign_agent2task(self, task_id : int, agent_id : int,  agent_role : str ):
         """ Actualiza el estado de la tarea con el agente asignado """
         # TODO: comprobar no error en tareas multi agente
-        task_instance: TaskInstance = self.__tasks_list[task_id]
+        task_instance: TaskInstance = self._tasks_list[task_id]
         task_instance.assign_agent(agent_id, agent_role)
 
     def clear_task_assigments(self, task_id : int):
-        task_instance: TaskInstance = self.__tasks_list_list[task_id]
+        task_instance: TaskInstance = self._tasks_list_list[task_id]
         task_instance.task_runtime_state.clear_assigned_agents()
     
     def check_new_assigment(self, old_state : AgentRuntimeState, new_state : AgentRuntimeState):
@@ -124,19 +125,19 @@ class MissionManager():
     def create_task(self, description : TaskDescription, properties : TaskProperties):
         """ Create a new task """
         task = TaskInstance(self._next_task_id, description, properties)
-        self.__tasks_list[self._next_task_id] = task
+        self._tasks_list[self._next_task_id] = task
         self._next_task_id += 1
 
     def modificate_task(self, task_id : int, new_task_description : TaskDescription, new_task_propieties : TaskProperties):
         """ Modificate a task description or propieties during runtime """
         # TODO
-        task_instance: TaskInstance = self.__tasks_list_list[task_id]
+        task_instance: TaskInstance = self._tasks_list_list[task_id]
         task_instance.update_task_descripcion(new_task_description,new_task_propieties) 
         
     # Agent list:
     def add_agent(self,agent : AgentInstance):
         """ Create a new agent """
-        self.__agents_list[agent.agent_id] = deepcopy(agent)
+        self._agents_list[agent.agent_id] = deepcopy(agent)
 
     # Internal class methods
     def __repr__(self) -> str:
@@ -162,14 +163,14 @@ class MissionManager():
         """ Print all info of a agent in Mission Manager list.
         Print all list if no id specified """
         if  agent_id is None:
-            print(self.__agents_list)
+            print(self._agents_list)
         else: 
-            print(self.__agents_list[agent_id])
+            print(self._agents_list[agent_id])
 
     def print_tasks(self, task_id : int | None = None):
         """ Print all info of a task in Mission Manager list.
         Print all list if no id specified """
         if  task_id is None:
-            print(self.__tasks_list)
+            print(self._tasks_list)
         else: 
-            print(self.__tasks_list[task_id])
+            print(self._tasks_list[task_id])

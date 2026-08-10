@@ -6,15 +6,15 @@ necessary for agent description.
 # IMPORTS
 # standard libraries 
 from enum import Enum, auto
-from dataclasses import dataclass, field
-
+from dataclasses import dataclass, field, asdict
+import json
 
 # ENUM DATA CLASSES
-class AgentStatus(Enum):
-    IDLE = auto()
-    EXECUTING = auto()
-    UNAVAILABLE = auto()
-    FINISHED = auto()
+class AgentStatus(str,Enum):
+    IDLE = "IDLE"
+    EXECUTING = "EXECUTING"
+    UNAVAILABLE = "UNAVAILABLE"
+    FINISHED = "FINISHED"
 
 # SECONDARY DATA CLASSES 
 @dataclass
@@ -43,6 +43,20 @@ class AgentInstance:
     agent_id : int
     agent_description : AgentDescription = field(default_factory=AgentDescription)
     agent_runtime_state : AgentRuntimeState = field(default_factory=AgentRuntimeState)
+
+    # internal json transformation and destransformation funcions
+    def to_json(self) -> str:
+        return json.dumps(asdict(self))
+
+    @classmethod
+    def from_json(cls, data: str) -> "AgentInstance":
+        raw = json.loads(data)
+
+        return cls(
+            agent_id=raw["agent_id"],
+            agent_description = AgentDescription(**raw["agent_description"]),
+            agent_runtime_state = AgentRuntimeState(**raw["agent_runtime_state"]),
+        )
     
     def update_agent_state(self, new_state : AgentRuntimeState):
         """ Update agent instance with a different runtime state"""

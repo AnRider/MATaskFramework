@@ -2,8 +2,9 @@
 
 # IMPORTS
 # standard libraries 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from copy import deepcopy
+import json
 
 # internal modules
 from core.agent_base import AgentStatus, AgentRuntimeState
@@ -14,6 +15,9 @@ from core.task_base import TaskStatus
 class MissionProperties:
     """ Description of global mission constrains or parameters """
     mission_deadline : float | None = None
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self))
 
 @dataclass
 class PlanningEvent:

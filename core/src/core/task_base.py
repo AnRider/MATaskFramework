@@ -4,22 +4,24 @@
 # IMPORTS
 # standard libraries 
 from enum import Enum, auto
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
+import json
+
 
 # internal modules
 from core.common.time_types import Time
 
 # ENUM DATA CLASSES
-class TaskStatus(Enum):
-    PENDING = auto()
-    ASSIGNED = auto()
-    FINISHED = auto()
+class TaskStatus(str,Enum):
+    PENDING  = "PENDING"
+    ASSIGNED = "ASSIGNED"
+    FINISHED = "FINISHED"
 
-class TaskOutcome(Enum):
-    FAILRE = auto()
-    SUCCESS = auto()
-    INTERRUPTED = auto()
-    REJECTED = auto()
+class TaskOutcome(str,Enum):
+    FAILRE = "FAILRE"
+    SUCCESS = "SUCCESS"
+    INTERRUPTED = "INTERRUPTED"
+    REJECTED = "REJECTED"
 
 # AUXILIAR DATA CLASSES 
 @dataclass
@@ -120,6 +122,21 @@ class TaskInstance:
     task_description : TaskDescription = field(default_factory=TaskDescription)
     task_properties : TaskProperties = field(default_factory=TaskProperties)
     task_runtime_state : TaskRuntimeState = field(default_factory=TaskRuntimeState)
+
+    # internal json transformation and destransformation funcions
+    def to_json(self) -> str:
+        return json.dumps(asdict(self))
+
+    @classmethod
+    def from_json(cls, data: str) -> "TaskInstance":
+        raw = json.loads(data)
+
+        return cls(
+            task_id=raw["task_id"],
+            task_description = TaskDescription(**raw["task_description"]),
+            task_properties = TaskProperties(**raw["task_properties"]),
+            task_runtime_state = TaskRuntimeState(**raw["task_runtime_state"])
+        )
 
     # Updates to task_runtime_state    
     def add_outcome(self, new_outcome : TaskOutcome):

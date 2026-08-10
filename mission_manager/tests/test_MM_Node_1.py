@@ -1,6 +1,7 @@
 # IMPORTS
 # standard libraries 
 from rich import print
+import rclpy
 
 # internal modules
 from core.agent_base import *
@@ -8,6 +9,9 @@ from core.task_base import *
 from core.agent_update_base import *
 from mission_manager.mission_manager_node import MissionManagerNode
 from mission_manager.mission_data_base import *
+
+# Start ros2
+rclpy.init()
 
 # create agent instance
 agent_description = AgentDescription()
@@ -39,7 +43,7 @@ idle_event = PlanningEvent(to_agent_status_list=[AgentStatus.IDLE],
                            event_name="idle_agent")
 
 MM._planning_policy.add_planning_event(idle_event)
-print(MM._planning_policy)
+#print(MM._planning_policy)
 
 # Add task and Agent to Mission Manager
 print("Add task and Agent to Mission Manager")
@@ -51,20 +55,19 @@ MM.add_agent(agent)
 print("Assigning task and update state")
 agent.update_assigned_task(task_id = 1)
 agent_update = AgentUpdate(agent_id=agent.agent_id, runtime_state=agent.agent_runtime_state)
-print(agent)
-print(MM)
-MM.process_agent_update(agent_update = agent_update)
-print(agent)
-print(MM)
+update_msg = agent_update.to_json()
+MM.receive_agent_update(update_msg)
+
 
 # Finish task and update the outcome
 print("Finish task and update the outcome")
-print("Updating outcome")
 outcome = OutcomeUpdate(agent.agent_runtime_state.current_task, agent.agent_id,
                         TaskOutcome.SUCCESS)
-MM.process_outcome_update(outcome)
+outcome_msg = outcome.to_json()
+MM.receive_outcome_update(outcome_msg)
 agent.update_agent_status(AgentStatus.IDLE)
 agent_update = AgentUpdate(agent_id=agent.agent_id, runtime_state=agent.agent_runtime_state)
-MM.process_agent_update(agent_update = agent_update)
-MM.print_agents()
-MM.print_tasks()
+update_msg = agent_update.to_json()
+MM.receive_agent_update(update_msg)
+#MM.print_agents()
+#MM.print_tasks()
