@@ -70,3 +70,6 @@ dist/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Colcon build logs
+/log/

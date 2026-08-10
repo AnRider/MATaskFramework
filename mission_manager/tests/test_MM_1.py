@@ -7,7 +7,6 @@ from rich.tree import Tree
 from core.agent_base import *
 from core.task_base import *
 from core.agent_update_base import *
-from .mission_manager_class import *
 from mission_manager.mission_manager_class import *
 from mission_manager.mission_manager_node import *
 from mission_manager.mission_data_base import *
