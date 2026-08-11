@@ -8,7 +8,6 @@ from core.agent_base import *
 from core.task_base import *
 from core.agent_update_base import *
 from mission_manager.mission_manager_class import *
-from mission_manager.mission_manager_node import *
 from mission_manager.mission_data_base import *
 
 # create agent instance
@@ -32,7 +31,7 @@ task = TaskInstance(1, task_description, task_properties)
 #print(task)
 
 # Instance Mission Manager
-MM = MissionManagerNode()
+MM = MissionManager()
 
 # 
 print("Add event to MM plannign policy")

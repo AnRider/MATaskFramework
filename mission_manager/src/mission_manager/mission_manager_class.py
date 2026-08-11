@@ -22,7 +22,7 @@ from mission_manager.mission_data_base import PlanningPolicy
 
 # Logger constant configuration
 # .../src/mission_manager/
-LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
+LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 LOG_FILE = LOG_DIR / f"mission_manager_{timestamp}.log"
@@ -30,8 +30,13 @@ LOG_FILE = LOG_DIR / f"mission_manager_{timestamp}.log"
 class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
 
-    def __init__(self, initial_task_list : str = None, logger = None):
+    def __init__(self, initial_task_list : str = None,
+                  logger = None,
+                  log_file = None):
         # Logger configuration
+        if not log_file:
+            # If no external log direction is provided, use logs folder inside module
+            log_file = LOG_FILE
         if logger is not None:
             # Use logger provided by the derived class (e.g. ROS logger)
             self.logger = logger
@@ -41,10 +46,9 @@ class MissionManager():
             logging.basicConfig(
                 level=logging.DEBUG,
                 format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
-                datefmt="%Y/%m/%d %H:%M:%S:%MS",
                 handlers=[
                     logging.StreamHandler(stdout),
-                    logging.FileHandler(LOG_FILE)
+                    logging.FileHandler(log_file)
                 ]
             )
 
