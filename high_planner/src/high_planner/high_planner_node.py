@@ -15,7 +15,7 @@ class HighPlannerNode(Node):
 
         # Instanciate adapter and solver
         # TODO
-        self.HP_adapter : HighPlannerAdapter
+        self.HP_adapter : HighPlannerAdapter 
         self.HP_solver : HighPlannerSolver
 
         # Configure communications
@@ -33,6 +33,9 @@ class HighPlannerNode(Node):
     # Subcribe
     def receive_high_planner_call(self, call_msg : HighPlannerCall):
         """ Receive a request to replan from Mission Manager via ros topic """
+        self.HP_adapter.logger.info("Planner call received, starting planning")
+        self.HP_adapter.logger.debug(f"Info received : {call_msg}")
+        self.adapt_info2problem(call_msg)
         pass
 
     # Publish 

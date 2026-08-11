@@ -1,0 +1,8 @@
+# high_planner/config/default.yaml
+
+solver:
+    name: my_solver
+
+adapter:
+    file : ""
+    solver_adapter_cfg_file: ""
