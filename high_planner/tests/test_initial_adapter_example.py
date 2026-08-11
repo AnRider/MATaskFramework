@@ -3,8 +3,7 @@ from high_planner.high_planner_data_base import *
 from high_planner.example_solver.mrta_solver_example import *
 
 # HP adapter instance
-HP_adapter = HighPlannerAdapter(file_name="simple_ubication_adapter_cfg.json", file_dir="example_solver")
-print("HP adapter instanced")
+HP_adapter = HighPlannerAdapter(cfg_file="simple_ubication_adapter_cfg.json", cfg_dir="example_solver")
 
 # Example received info for adapting info test
 task_list = []

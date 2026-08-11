@@ -1,15 +1,22 @@
 # IMPORTS
 # external libraries
-from pathlib import Path
 import json
-from rich import print
+import logging
+from pathlib import Path
+from datetime import datetime
+from sys import stdout
 
 # internal modules
 from core.task_base import TaskInstance, TaskAssigment
 from core.agent_base import AgentInstance
 from high_planner.high_planner_data_base import *
 
-
+# Logger constant configuration
+# .../src/high_planner/logs
+LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+LOG_FILE = LOG_DIR / f"high_planner_adapter_{timestamp}.log"
 
 class HighPlannerAdapter():
     """
@@ -19,11 +26,39 @@ class HighPlannerAdapter():
     and the High Planner Solver input and output data.
     """
 
-    def __init__(self, planner_adapter_cfg : PlannerAdapterConfig | None = None, file_name : str = "" ,file_dir : str = ""):
+    def __init__(self, planner_adapter_cfg : PlannerAdapterConfig | None = None, 
+                 cfg_file : str = "" ,
+                 cfg_dir : str = "",
+                 logger = None,
+                 log_file = None):
+        
+        # Logger configuration
+        if not log_file:
+            # If no external log direction is provided, use logs folder inside module
+            log_file = LOG_FILE
+        if logger is not None:
+            # Use logger provided by the derived class (e.g. ROS logger)
+            self.logger = logger
+        else:
+            # If no logger is provided, use Python's standard logging
+            self.logger = logging.getLogger("High Planner Adapter")
+            logging.basicConfig(
+                level=logging.DEBUG,
+                format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
+                handlers=[
+                    logging.StreamHandler(stdout),
+                    logging.FileHandler(log_file)
+                ]
+            )
+
+        self.logger.debug("Creating High Planner Adapter instance")
+
         if planner_adapter_cfg is not None:
             self.adapter_cfg : PlannerAdapterConfig = planner_adapter_cfg 
         else:
-            self.import_adapter_cfg_json(file_name, file_dir)
+            self.import_adapter_cfg_json(cfg_file, cfg_dir)
+
+        self.logger.info("High Planner Adapter instanced")
 
     def import_adapter_cfg_json(self, file_name : str ,file_dir : str = ""):
         """ Open json file with configuration and save as correspondent clases
@@ -34,7 +69,7 @@ class HighPlannerAdapter():
         """
         # Create file path
         config_path = Path(__file__).parent / file_dir / file_name
-        print(config_path)
+        self.logger.debug(f"Opening High Planner Adapter Congiguration file : {config_path}")
 
         # Open json file
         with open(config_path, "r", encoding="utf-8") as f:
@@ -50,10 +85,11 @@ class HighPlannerAdapter():
             solver_output=solver_output
         )
 
-        print(self.adapter_cfg)
+        self.logger.debug(f"Using the following configuration : {self.adapter_cfg}")
 
     def adapt_info2problem(self, adapter_info : dict):
         """ """
+        self.logger.debug(f"Adapting info received")
         problem = {}
         parameter_map : ParameterMapping
 
@@ -61,14 +97,14 @@ class HighPlannerAdapter():
         for parameter_map in self.adapter_cfg.solver_input:
             value = self.resolve_parameter_map(parameter_map, adapter_info)
             problem[parameter_map.target] = value
-            print(f"problem = {problem}")
 
-        print(problem)
+        self.logger.debug(f"Call information adapted : {problem}")
 
         return problem
     
-    def adapt_solution2assigment(solution : SolverSolution):
+    def adapt_solution2assigment(self, solution : SolverSolution):
         """ """
+        self.logger.debug(f"Adapting solver output to assigments")
         assigments: list[TaskAssigment]
 
 
@@ -78,15 +114,13 @@ class HighPlannerAdapter():
         self.adapter_cfg = new_planner_adapter_cfg
 
     def resolve_parameter_map(self, mapping : ParameterMapping, adapter_info : dict):
-        print(mapping)
+        self.logger.debug(f"Resolving parameter mapping for {mapping.target}")
         if mapping.value is not None:
             return mapping.value
         else:
             # Resolver de json strings a funcion y valor
             source_values = [adapter_info[source] for source in mapping.source]
             method = getattr(self, mapping.adapter_method)
-            #print(source_values)
-            #print(method)
 
             value = method(*source_values)
 
@@ -98,17 +132,17 @@ class HighPlannerAdapter():
     ---------------------------------------------------- 
     """
     def _specify_problem_dimensions(self, tasks_list, agents_list):
-        print("_specify_problem_dimensions")
+        self.logger.debug("_specify_problem_dimensions")
         return ""
 
     def _list_task_ubication(self, tasks_list):
-        print("_list_task_ubication")
+        self.logger.debug("_list_task_ubication")
         return ""
     
     def _list_agent_ubication(self,agents_list):
-        print("Compatibility matrix")
+        self.logger.debug("Compatibility matrix")
         return ""
 
     def _create_compatibility_matrix(self, tasks_list, agents_list):
-        print("Compatibility matrix")
+        self.logger.debug("Compatibility matrix")
         return ""
