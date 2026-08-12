@@ -1,0 +1,126 @@
+"""
+High Planner module (HP)
+
+The main function of this module is to plan and assign tasks to the agents in the system.
+To achieve this, it includes a solver, which contains an algorith that generates the plan,
+and an adapter, which translates the information received from the Mission Manager into 
+the specific format required by the solver, as well as translating the resulting plan 
+and task assignments back into the system's format.
+"""
+
+# IMPORTS
+# standard libraries 
+from pathlib import Path
+import yaml
+import importlib
+import logging
+from datetime import datetime
+from sys import stdout
+
+# internal modules
+from high_planner.high_planner_adapter import HighPlannerAdapter
+from high_planner.high_planner_solver import HighPlannerSolver
+
+# .../high_planner/config
+HP_CONFIG_PATH =  Path(__file__).resolve().parent.parent.parent / "config"
+
+# Logger constant configuration
+# .../src/high_planner/logs
+LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+LOG_FILE = LOG_DIR / f"high_planner_{timestamp}.log"
+
+class HighPlanner():
+    def __init__(self, HP_config_file : str,
+                 logger = None,
+                 log_file = None):
+                         
+        # Logger configuration
+        if not log_file:
+            # If no external log direction is provided, use logs folder inside module
+            log_file = LOG_FILE
+        if logger is not None:
+            # Use logger provided by the derived class (e.g. ROS logger)
+            self.logger = logger
+        else:
+            # If no logger is provided, use Python's standard logging
+            self.logger = logging.getLogger("High Planner")
+            logging.basicConfig(
+                level=logging.DEBUG,
+                format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
+                handlers=[
+                    logging.StreamHandler(stdout),
+                    logging.FileHandler(log_file)
+                ]
+            )
+
+        self.logger.debug("Creating High Planner instance")
+
+        # Open High Planner configuration
+        # Includes which solver and adapter to use and 
+        cfg_path = HP_CONFIG_PATH / HP_config_file
+        with open(cfg_path) as file:
+            self.config = yaml.safe_load(file)
+
+        # Instanciate solver
+        self.logger.debug("Creating High Planner Solver instance")
+        solver_name = self.config["solver"]["name"]
+        self.solver: HighPlannerSolver = self._load_solver(solver_name)
+
+        # Instanciate Adapter
+        adapter_cfg = {
+                "cfg_file": self.config["adapter"]["adapter_cfg_file"], 
+                "cfg_dir" : HP_CONFIG_PATH / "adapter_config",
+                "logger"  : self.logger
+                }
+        
+        if self.config["adapter"]["name"]:
+            adapter_name = self.config["adapter"]["name"]
+            self.HP_adapter : HighPlannerAdapter = self._load_adapter(adapter_name,adapter_cfg)
+        else:
+            self.HP_adapter : HighPlannerAdapter = HighPlannerAdapter(**adapter_cfg)
+
+        self.logger.info("High Planner instanced")
+
+    def receive_high_planner_call(self):
+        """ Receive a request to replan from Mission Manager.
+         Comunications are implemented by derived clases  """
+        pass
+
+
+    def send_assigments(self):
+        """ Send task assigment to agent.
+         Comunications are implemented by derived clases  """
+        pass
+
+    # Internal functions:
+    def _load_solver(self, solver_name : str ) -> HighPlannerSolver:
+        module = importlib.import_module(
+            f".solvers.{solver_name}",
+            package=__package__
+        )
+
+        solver_class = getattr(module, solver_name)
+
+        if not issubclass(solver_class, HighPlannerSolver):
+            raise TypeError(
+                f"Solver '{solver_name}' must inherit from HighPlannerSolver"
+            )
+
+        return solver_class()
+
+    def _load_adapter(self, adapter_name : str , adapter_cfg) -> HighPlannerAdapter:
+        module = importlib.import_module(
+            f".adapters.{adapter_name}",
+            package=__package__
+        )
+
+        adapter_class = getattr(module, adapter_name)
+
+        if not issubclass(adapter_class, HighPlannerAdapter):
+            raise TypeError(
+                f"Adapter '{adapter_name}' must inherit from HighPlannerAdapter"
+            )
+
+        return adapter_class(**adapter_cfg)

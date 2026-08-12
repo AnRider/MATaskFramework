@@ -1,8 +1,9 @@
 # high_planner/config/default.yaml
 
 solver:
-    name: my_solver
+    name: "greedy_distance_mrta"
+    solver_cfg: null                                            # optional
 
 adapter:
-    file : ""
-    solver_adapter_cfg_file: ""
+    name : null                                                 # default use base adapter class
+    adapter_cfg_file: "compatibility_location_cfg.json"         # Parameter mapping

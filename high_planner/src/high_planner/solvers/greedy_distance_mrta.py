@@ -3,7 +3,7 @@
 from high_planner.high_planner_solver import *
 
 
-class distance_mrta_solver(HighPlannerSolver):
+class greedy_distance_mrta(HighPlannerSolver):
 
     def solve_task_allocation(self, problem_dimensions : tuple[int, int],
                                     task_matrix  : list[list], 

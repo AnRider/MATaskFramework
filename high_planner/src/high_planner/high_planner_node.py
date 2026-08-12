@@ -2,21 +2,16 @@
 # standard libraries 
 from rclpy.node import Node
 from std_msgs.msg import String
+from pathlib import Path
 
 # internal modules
-from high_planner.high_planner_adapter import HighPlannerAdapter
-from high_planner.high_planner_solver import HighPlannerSolver
+from high_planner.high_planner_class import HighPlanner
 from interfaces.msg import HighPlannerCall
 
-
-class HighPlannerNode(Node):
-    def __init__(self):
+class HighPlannerNode(HighPlanner, Node):
+    def __init__(self, HP_config_file):
+        HighPlanner.__init__(HP_config_file)
         Node.__init__(self, "high_planner")
-
-        # Instanciate adapter and solver
-        # TODO
-        self.HP_adapter : HighPlannerAdapter 
-        self.HP_solver : HighPlannerSolver
 
         # Configure communications
         self.assigment_publisher = self.create_subscription(
@@ -39,7 +34,7 @@ class HighPlannerNode(Node):
         pass
 
     # Publish 
-    def publish_assigment(self):
+    def send_assigments(self):
         """ Send task assigment to agent via ros topic """
         pass
     

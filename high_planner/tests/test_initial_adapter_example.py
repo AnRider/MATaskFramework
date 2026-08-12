@@ -1,6 +1,6 @@
 from high_planner.high_planner_adapter  import *
 from high_planner.high_planner_data_base import *
-from high_planner.example_solver.mrta_solver_example import *
+from high_planner.solvers.distance_mrta_solver import *
 
 # HP adapter instance
 HP_adapter = HighPlannerAdapter(cfg_file="simple_ubication_adapter_cfg.json", cfg_dir="example_solver")
