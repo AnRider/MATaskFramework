@@ -105,7 +105,7 @@ class HighPlannerAdapter():
     def adapt_solution2assigment(self, solution : SolverSolution):
         """ """
         self.logger.debug(f"Adapting solver output to assigments")
-        assigments: list[TaskAssigment]
+        assigments: list[TaskAssigment] = []
 
 
         return assigments

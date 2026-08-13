@@ -83,13 +83,32 @@ class HighPlanner():
 
         self.logger.info("High Planner instanced")
 
+    # Main functions:
+    def process_high_planner_call(self,hp_call):
+        self.logger.debug("Processing new planning call")
+        # Adapt information received into solvers input format
+        problem = self.HP_adapter.adapt_info2problem(hp_call)
+        self.logger.debug(f"Problem adapted: {problem}")
+
+        # Plan task asignations using configured solver
+        solution = self.solver.solve_task_allocation(**problem)
+        self.logger.debug(f"Solution received: {solution}")
+
+        # Adapt solver output into systems assignment format
+        assignments = self.HP_adapter.adapt_solution2assigment(solution)
+        self.logger.debug(f"Solution adapted: {assignments}")
+
+        # Send assignments to agents 
+        self.send_assigments(assignments)
+
+    # Comunications:
     def receive_high_planner_call(self):
         """ Receive a request to replan from Mission Manager.
          Comunications are implemented by derived clases  """
         pass
 
 
-    def send_assigments(self):
+    def send_assigments(self, assignments):
         """ Send task assigment to agent.
          Comunications are implemented by derived clases  """
         pass

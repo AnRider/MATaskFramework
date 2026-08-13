@@ -2,11 +2,11 @@
 # standard libraries 
 from rclpy.node import Node
 from std_msgs.msg import String
-from pathlib import Path
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
-from interfaces.msg import HighPlannerCall
+from interfaces.msg import HighPlannerCall as HighPlannerCallMsg
+from high_planner.ros_utils import ros_msg_to_dict
 
 class HighPlannerNode(HighPlanner, Node):
     def __init__(self, HP_config_file):
@@ -20,18 +20,22 @@ class HighPlannerNode(HighPlanner, Node):
             qos_profile=15)
 
         self.HP_call_subcription = self.create_publisher(
-            msg_type=HighPlannerCall, 
+            msg_type=HighPlannerCallMsg, 
             topic='high_planner_call_topic', 
             callback=self.receive_high_planner_call,
             qos_profile=3)
 
     # Subcribe
-    def receive_high_planner_call(self, call_msg : HighPlannerCall):
+    def receive_high_planner_call(self, call_msg : HighPlannerCallMsg):
         """ Receive a request to replan from Mission Manager via ros topic """
         self.HP_adapter.logger.info("Planner call received, starting planning")
         self.HP_adapter.logger.debug(f"Info received : {call_msg}")
-        self.adapt_info2problem(call_msg)
-        pass
+
+        # Transform ros message into usable dictionary:
+        call_dict = ros_msg_to_dict(call_msg)
+
+        # Process call information and start planning
+        self.process_high_planner_call(call_dict)
 
     # Publish 
     def send_assigments(self):

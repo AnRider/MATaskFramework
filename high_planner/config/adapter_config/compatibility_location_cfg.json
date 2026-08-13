@@ -6,17 +6,17 @@
             },
             {
                 "target" : "task_matrix",                                       
-                "source" : ["tasks_list"],
+                "source" : ["task_list"],
                 "adapter_method" : "_list_task_ubication"
             },
             {
                 "target" : "agent_matrix",                                       
-                "source" : ["agents_list"],
+                "source" : ["agent_list"],
                 "adapter_method" : "_list_agent_ubication"
             },
             {
                 "target" : "compatibility_matrix",                                       
-                "source" : ["tasks_list","agents_list"],
+                "source" : ["task_list","agent_list"],
                 "adapter_method" : "_create_compatibility_matrix"
             }
     ],
