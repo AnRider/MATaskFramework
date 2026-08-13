@@ -102,11 +102,19 @@ class HighPlannerAdapter():
 
         return problem
     
-    def adapt_solution2assigment(self, solution : SolverSolution):
+    def adapt_solution2assigment(self, solution):
         """ """
         self.logger.debug(f"Adapting solver output to assigments")
-        assigments: list[TaskAssigment] = []
+        parameter_map : ParameterMapping
+        solution_dict = {}
+        # For each parameter resolve its value and add to problem dict or solver input parameters
+        for parameter_map in self.adapter_cfg.solver_output:
+            value = self.resolve_parameter_map(parameter_map, solution)
+            solution_dict[parameter_map.target] = value
 
+        self.logger.debug(f"Solution adapted : {solution_dict}")
+
+        assigments: list[TaskAssigment] = []
 
         return assigments
 
@@ -146,3 +154,13 @@ class HighPlannerAdapter():
     def _create_compatibility_matrix(self, tasks_list, agents_list):
         self.logger.debug("Compatibility matrix")
         return ""
+
+    def _list2assigment(self, assignment_list):
+        # Basic assigment information as a dict{agent_id : list(task_id)}
+        assignment_dict = {}
+        for col in range(len(assignment_list[0])):
+            agent_id = assignment_list[0][col]
+            agent_assigment = assignment_list[1:][col]
+            assignment_dict[agent_id] = agent_assigment
+
+        return assignment_dict

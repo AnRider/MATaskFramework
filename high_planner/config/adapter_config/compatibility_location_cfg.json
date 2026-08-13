@@ -20,5 +20,11 @@
                 "adapter_method" : "_create_compatibility_matrix"
             }
     ],
-    "solver_output" : []
+    "solver_output" : [
+            {
+                "target" : "assigments",                                       
+                "source" : ["assigment_list"],
+                "adapter_method" : "_list2assigment"
+            }
+    ]
 }

@@ -1,7 +1,9 @@
+# IMPORTS
+# external libraries
+import numpy as np
 
-
+# internal modules
 from high_planner.high_planner_solver import *
-
 
 class greedy_distance_mrta(HighPlannerSolver):
 
@@ -31,3 +33,13 @@ class greedy_distance_mrta(HighPlannerSolver):
         """
 
         print("LLamada realizada con exito")
+        assignment_list = []
+        # TODO
+
+
+        # Assigmen simulation: [An,Tn]
+        assignment_list = [[1,2], 
+                           [2,3],
+                           [3,1]]
+
+        return assignment_list
