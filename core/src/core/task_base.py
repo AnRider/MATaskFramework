@@ -3,7 +3,7 @@
 
 # IMPORTS
 # standard libraries 
-from enum import Enum, auto
+from enum import Enum
 from dataclasses import dataclass, field, asdict
 import json
 
@@ -45,11 +45,7 @@ class AgentAssigned:
             return False
         else:
             return True
-
-@dataclass
-class TaskAssigmentInfo:
-    other_agent_assigned : list[AgentAssigned] | None = None
-
+        
 # SECONDARY DATA CLASSES 
 @dataclass
 class TaskDescription:
@@ -103,14 +99,6 @@ class TaskRuntimeState:
 
     def _increase_current_try(self):
         self.current_try += 1
-
-# Task assigment:
-@dataclass 
-class TaskAssigment:
-    task_id : int
-    task_role : str = ""
-    task_description : TaskDescription = field(default_factory=TaskDescription)
-    task_assigment_info : TaskAssigmentInfo = field(default_factory=TaskAssigmentInfo)
 
 # MAIN DATA CLASS 
 @dataclass
