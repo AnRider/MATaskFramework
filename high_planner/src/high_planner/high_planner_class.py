@@ -95,7 +95,8 @@ class HighPlanner():
         self.logger.debug(f"Solution received: {solution}")
 
         # Adapt solver output into systems assignment format
-        assignments = self.HP_adapter.adapt_solution2assigment(solution)
+        solution_dict = self.HP_adapter.adapt_solution2assigment(solution)
+        assignments = solution_dict["assignments"]
         self.logger.debug(f"Solution adapted: {assignments}")
 
         # Send assignments to agents 

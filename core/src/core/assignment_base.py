@@ -22,7 +22,7 @@ class Assignment:
     task_id : int
     task_role : str = ""
     task_description : TaskDescription = field(default_factory=TaskDescription)
-    task_assigment_info : AssignmentInfo = field(default_factory=AssignmentInfo)
+    task_assigment_info : AssignmentInfo | None = None
 
     # internal json transformation and destransformation funcions
     def to_json(self) -> str:
@@ -44,7 +44,7 @@ class Assignment:
 @dataclass
 class AgentAssignment:
     agent_id : int
-    assignment_queue : list[Assignment] = field(default_factory=Assignment)
+    assignment_queue : list[Assignment] = field(default_factory=list)
 
     # internal json transformation and destransformation funcions
     def to_json(self) -> str:

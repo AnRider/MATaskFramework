@@ -7,8 +7,9 @@ from datetime import datetime
 from sys import stdout
 
 # internal modules
-from core.task_base import TaskInstance, TaskAssigment
+from core.task_base import TaskInstance
 from core.agent_base import AgentInstance
+from core.assignment_base import AgentAssignment, Assignment
 from high_planner.high_planner_data_base import *
 
 # Logger constant configuration
@@ -104,33 +105,56 @@ class HighPlannerAdapter():
     
     def adapt_solution2assigment(self, solution):
         """ """
-        self.logger.debug(f"Adapting solver output to assigments")
+        self.logger.debug(f"Adapting solver output to assignments")
         parameter_map : ParameterMapping
         solution_dict = {}
+        #self.logger.debug(f"Solution received : {solution}")
         # For each parameter resolve its value and add to problem dict or solver input parameters
         for parameter_map in self.adapter_cfg.solver_output:
             value = self.resolve_parameter_map(parameter_map, solution)
             solution_dict[parameter_map.target] = value
 
-        self.logger.debug(f"Solution adapted : {solution_dict}")
+        #self.logger.debug(f"Solution adapted : {solution_dict}")
 
-        assigments: list[TaskAssigment] = []
-
-        return assigments
+        return solution_dict
 
     def change_planner(self, new_planner_adapter_cfg : PlannerAdapterConfig):
         self.adapter_cfg = new_planner_adapter_cfg
 
-    def resolve_parameter_map(self, mapping : ParameterMapping, adapter_info : dict):
+    def resolve_parameter_map(self, mapping : ParameterMapping, adapter_info):
+        """
+        Resolve a single parameter mapping using the provided adapter information.
+
+        The source value is obtained from "adapter_info" according to the
+        mapping configuration. If an "adapter_method" is specified, it is
+        used to transform the source value into the target value. Otherwise,
+        the source value is assigned directly.
+
+        A configured constant "value"``" can be used instead of the adapter
+        information when specified.
+
+        Returns:
+            The resolved value for the target parameter.
+        """
         self.logger.debug(f"Resolving parameter mapping for {mapping.target}")
+
         if mapping.value is not None:
             return mapping.value
         else:
-            # Resolver de json strings a funcion y valor
-            source_values = [adapter_info[source] for source in mapping.source]
-            method = getattr(self, mapping.adapter_method)
-
-            value = method(*source_values)
+            if mapping.source is None:
+                source_values = [adapter_info]                    # Single element
+            elif isinstance(mapping.source, int):
+                source_values = [adapter_info[mapping.source]]    # List
+            elif isinstance(mapping.source, str):
+                source_values = [adapter_info[mapping.source]]    # Dict
+            else:   
+                source_values = [adapter_info[source] for source in mapping.source]     # Several source elements
+                
+            if mapping.adapter_method is None:
+                value = source_values
+            else:
+                method = getattr(self, mapping.adapter_method)
+                value = method(*source_values)
 
             return value
 
@@ -155,12 +179,20 @@ class HighPlannerAdapter():
         self.logger.debug("Compatibility matrix")
         return ""
 
-    def _list2assigment(self, assignment_list):
+    def _agent_task_pairs_to_assignments(self, agent_task_pairs):
         # Basic assigment information as a dict{agent_id : list(task_id)}
-        assignment_dict = {}
-        for col in range(len(assignment_list[0])):
-            agent_id = assignment_list[0][col]
-            agent_assigment = assignment_list[1:][col]
-            assignment_dict[agent_id] = agent_assigment
+        assignment_list = []
+        for pair in range(len(agent_task_pairs[0])):
 
-        return assignment_dict
+            agent_id = agent_task_pairs[0][pair]
+
+            agent_assignment = AgentAssignment(agent_id = agent_id)
+
+            tasks_assigned = agent_task_pairs[1:][pair]
+            for task in tasks_assigned:
+                agent_assignment.assignment_queue.append(Assignment(task))   
+                # TODO Task description
+
+            assignment_list.append(agent_assignment)
+
+        return assignment_list

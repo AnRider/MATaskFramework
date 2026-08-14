@@ -6,12 +6,12 @@
             },
             {
                 "target" : "task_matrix",                                       
-                "source" : ["task_list"],
+                "source" : "task_list",
                 "adapter_method" : "_list_task_ubication"
             },
             {
                 "target" : "agent_matrix",                                       
-                "source" : ["agent_list"],
+                "source" : "agent_list",
                 "adapter_method" : "_list_agent_ubication"
             },
             {
@@ -22,9 +22,8 @@
     ],
     "solver_output" : [
             {
-                "target" : "assigments",                                       
-                "source" : ["assigment_list"],
-                "adapter_method" : "_list2assigment"
+                "target" : "assignments",
+                "adapter_method" : "_agent_task_pairs_to_assignments" 
             }
     ]
 }
