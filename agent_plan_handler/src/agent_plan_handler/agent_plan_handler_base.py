@@ -15,7 +15,7 @@ from py_trees.trees import BehaviourTree
 # internal modules
 from core.agent_base import *
 from core.agent_update_base import *
-from core.task_base import TaskAssigment
+from core.assignment_base import AgentAssignment, Assignment
 from agent_plan_handler.behaviour_trees.root_tree import create_root_tree
 
 class AgentPlanHandler:
@@ -32,9 +32,9 @@ class AgentPlanHandler:
         self.agent_instance = AgentInstance(agent_id = id, agent_description = description)
 
         #Start with empty task assigned queue:
-        self.task_assigment_queue : list[TaskAssigment] = [] 
+        self.task_assigment_queue : list[Assignment] = [] 
 
-        self.current_task_assigned : TaskAssigment | None = None
+        self.current_task_assigned : Assignment | None = None
 
         self.BT = self.create_behaviour_tree()
 
@@ -70,10 +70,10 @@ class AgentPlanHandler:
         # Send update 
         self.sent_update(up)
 
-    def process_task_assigment(self, assigments : list[TaskAssigment] ):
+    def process_task_assigment(self, assigment : AgentAssignment ):
         """ Process assigment queue message """
         # For now receive a new assigment means discard old queue
-        self.task_assigment_queue[:] = assigments
+        self.task_assigment_queue = assigment.assignment_queue
 
     # Specified communication functions are defined in derived clases:
     def sent_update(self, update : AgentUpdate):
@@ -83,12 +83,12 @@ class AgentPlanHandler:
         pass
 
 
-    def receive_task_assigment(self, assigments : list[TaskAssigment]):
+    def receive_task_assigment(self, agent_assigment):
         print("Received task assigment")
 
         # Missing the communication functions, it should be specified in derived class
 
-        self.process_task_assigment(assigments)
+        self.process_task_assigment(agent_assigment)
 
     # MAIN FUNCTIONALITY
     def create_behaviour_tree(self):
