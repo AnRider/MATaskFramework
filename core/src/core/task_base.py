@@ -52,6 +52,8 @@ class TaskDescription:
     """ Description of parameters that model the task """
     model_name : str = ""
     agent_requirements : list[AgentRequirement] = field(default_factory=list)
+    
+    location : dict[list] | list = field(default_factory=lambda: [0.0, 0.0])           # For single location standar coordenate vector, if several locations, use dictionary of coordenates                                          
 
     def add_agent_requirement(self, new_role : str, role_quantity : int = 1):
         self.agent_requirements.append(AgentRequirement(new_role, role_quantity))

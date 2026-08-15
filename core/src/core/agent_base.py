@@ -23,6 +23,7 @@ class AgentRuntimeState:
     agent_status : AgentStatus = AgentStatus.IDLE
     current_task : int | None = None
     current_role : str | None = None
+    current_location : list = field(default_factory=lambda: [0.0, 0.0])
 
 @dataclass
 class AgentDescription:

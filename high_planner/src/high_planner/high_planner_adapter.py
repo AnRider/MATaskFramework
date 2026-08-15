@@ -178,6 +178,10 @@ class HighPlannerAdapter():
 
     def _list_task_ubication(self, tasks_list):
         self.logger.debug("_list_task_ubication")
+        task_location_list = []
+        for task in tasks_list:
+            pass
+
         return ""
     
     def _list_agent_ubication(self,agents_list):
