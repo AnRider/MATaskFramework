@@ -103,7 +103,7 @@ class HighPlannerAdapter():
 
         return problem
     
-    def adapt_solution2assigment(self, solution):
+    def adapt_solution2assigment(self, solution, problem_data):
         """ """
         self.logger.debug(f"Adapting solver output to assignments")
         parameter_map : ParameterMapping
@@ -113,6 +113,15 @@ class HighPlannerAdapter():
         for parameter_map in self.adapter_cfg.solver_output:
             value = self.resolve_parameter_map(parameter_map, solution)
             solution_dict[parameter_map.target] = value
+
+        # Add task description from problem data:
+        assignment_list : list[AgentAssignment] = solution_dict["assignments"]
+        for agent_assignemnt in assignment_list:
+            for assignment in agent_assignemnt.assignment_queue:
+                task_id = assignment.task_id
+                description = problem_data["task_list"][task_id-1]
+                description_dict = json.loads(description)
+                assignment.task_description = description_dict["task_description"]
 
         #self.logger.debug(f"Solution adapted : {solution_dict}")
 
@@ -182,13 +191,13 @@ class HighPlannerAdapter():
     def _agent_task_pairs_to_assignments(self, agent_task_pairs):
         # Basic assigment information as a dict{agent_id : list(task_id)}
         assignment_list = []
-        for pair in range(len(agent_task_pairs[0])):
+        for pair in agent_task_pairs:
 
-            agent_id = agent_task_pairs[0][pair]
+            agent_id = pair[0]
 
             agent_assignment = AgentAssignment(agent_id = agent_id)
 
-            tasks_assigned = agent_task_pairs[1:][pair]
+            tasks_assigned = pair[1:]
             for task in tasks_assigned:
                 agent_assignment.assignment_queue.append(Assignment(task))   
                 # TODO Task description
