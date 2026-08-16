@@ -7,7 +7,9 @@ necessary for agent description.
 # standard libraries 
 from enum import Enum, auto
 from dataclasses import dataclass, field, asdict
-import json
+
+# internal modules
+from core.common.json_serializable import JsonSerializable
 
 # ENUM DATA CLASSES
 class AgentStatus(str,Enum):
@@ -18,7 +20,7 @@ class AgentStatus(str,Enum):
 
 # SECONDARY DATA CLASSES 
 @dataclass
-class AgentRuntimeState:
+class AgentRuntimeState(JsonSerializable):
     """ Describes agent state during runtime or execution"""
     agent_status : AgentStatus = AgentStatus.IDLE
     current_task : int | None = None
@@ -26,7 +28,7 @@ class AgentRuntimeState:
     current_location : list = field(default_factory=lambda: [0.0, 0.0])
 
 @dataclass
-class AgentDescription:
+class AgentDescription(JsonSerializable):
     """ Description of parameters that model the agent"""
     model_name : str = ""
     role_capacities : list[str] = field(default_factory=list) 
@@ -37,27 +39,13 @@ class AgentDescription:
 
 # MAIN DATA CLASS 
 @dataclass
-class AgentInstance:
+class AgentInstance(JsonSerializable):
     """Represents a agent, robot or human, within the mission.
     Stores the agent information and current state.
     """
     agent_id : int
     agent_description : AgentDescription = field(default_factory=AgentDescription)
     agent_runtime_state : AgentRuntimeState = field(default_factory=AgentRuntimeState)
-
-    # internal json transformation and destransformation funcions
-    def to_json(self) -> str:
-        return json.dumps(asdict(self))
-
-    @classmethod
-    def from_json(cls, data: str) -> "AgentInstance":
-        raw = json.loads(data)
-
-        return cls(
-            agent_id=raw["agent_id"],
-            agent_description = AgentDescription(**raw["agent_description"]),
-            agent_runtime_state = AgentRuntimeState(**raw["agent_runtime_state"]),
-        )
     
     def update_agent_state(self, new_state : AgentRuntimeState):
         """ Update agent instance with a different runtime state"""

@@ -4,48 +4,29 @@
 # IMPORTS
 # standard libraries 
 from dataclasses import dataclass, field, asdict
-import json
-
 
 # internal modules
 from core.task_base import TaskDescription, AgentAssigned
+from core.common.json_serializable import JsonSerializable
 
 # AUXILIAR DATA CLASSES
 # Additional task information in assignment
 @dataclass
-class AssignmentInfo:
+class AssignmentInfo(JsonSerializable):
     other_agent_assigned : list[AgentAssigned] | None = None
 
 # Singular task assignment:
 @dataclass 
-class Assignment:
+class Assignment(JsonSerializable):
     task_id : int
     task_role : str = ""
     task_description : TaskDescription = field(default_factory=TaskDescription)
     task_assigment_info : AssignmentInfo | None = None
 
-    # internal json transformation and destransformation funcions
-    def to_json(self) -> str:
-        return json.dumps(asdict(self))
-
-    @classmethod
-    def from_json(cls, data: str) -> "Assignment":
-        raw = json.loads(data)
-
-        return cls(
-            task_id = raw["task_id"],
-            task_role = raw["task_role"],
-            task_description = TaskDescription(**raw["task_description"]),
-            task_assigment_info = AssignmentInfo(**raw["task_assigment_info"])
-        )
 
 # MAIN DATA CLASS 
 # Agent assignment message structure
 @dataclass
-class AgentAssignment:
+class AgentAssignment(JsonSerializable):
     agent_id : int
     assignment_queue : list[Assignment] = field(default_factory=list)
-
-    # internal json transformation and destransformation funcions
-    def to_json(self) -> str:
-        return json.dumps(asdict(self))

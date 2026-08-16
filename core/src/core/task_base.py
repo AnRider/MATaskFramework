@@ -4,12 +4,10 @@
 # IMPORTS
 # standard libraries 
 from enum import Enum
-from dataclasses import dataclass, field, asdict
-import json
-
+from dataclasses import dataclass, field
 
 # internal modules
-from core.common.time_types import Time
+from core.common.json_serializable import JsonSerializable
 
 # ENUM DATA CLASSES
 class TaskStatus(str,Enum):
@@ -25,7 +23,7 @@ class TaskOutcome(str,Enum):
 
 # AUXILIAR DATA CLASSES 
 @dataclass
-class AgentRequirement:
+class AgentRequirement(JsonSerializable):
     role : str
     quantity : int = 1
     
@@ -36,7 +34,7 @@ class AgentRequirement:
             raise ValueError("Empty role detected")
 
 @dataclass
-class AgentAssigned:
+class AgentAssigned(JsonSerializable):
     agent_id : int | None = None
     agent_role : str | None = None
 
@@ -48,7 +46,7 @@ class AgentAssigned:
         
 # SECONDARY DATA CLASSES 
 @dataclass
-class TaskDescription:
+class TaskDescription(JsonSerializable):
     """ Description of parameters that model the task """
     model_name : str = ""
     agent_requirements : list[AgentRequirement] = field(default_factory=list)
@@ -59,7 +57,7 @@ class TaskDescription:
         self.agent_requirements.append(AgentRequirement(new_role, role_quantity))
 
 @dataclass
-class TaskProperties:
+class TaskProperties(JsonSerializable):
     """ Task propieties like execution constrains or parameters, 
     specific for each task instance regadless of the task model """
     #time_window : TimeWindow
@@ -72,7 +70,7 @@ class TaskProperties:
             raise ValueError("max tries must be > 0")
 
 @dataclass
-class TaskRuntimeState:
+class TaskRuntimeState(JsonSerializable):
     """ Describes task state during runtime or execution """
     task_status : TaskStatus = TaskStatus.PENDING
     outcomes : list[TaskOutcome] = field(default_factory=list)
@@ -104,7 +102,7 @@ class TaskRuntimeState:
 
 # MAIN DATA CLASS 
 @dataclass
-class TaskInstance:
+class TaskInstance(JsonSerializable):
     """ Represents a task within the mission.
     Stores the task information, current state and execution propieties.
     """
@@ -112,21 +110,6 @@ class TaskInstance:
     task_description : TaskDescription = field(default_factory=TaskDescription)
     task_properties : TaskProperties = field(default_factory=TaskProperties)
     task_runtime_state : TaskRuntimeState = field(default_factory=TaskRuntimeState)
-
-    # internal json transformation and destransformation funcions
-    def to_json(self) -> str:
-        return json.dumps(asdict(self))
-
-    @classmethod
-    def from_json(cls, data: str) -> "TaskInstance":
-        raw = json.loads(data)
-
-        return cls(
-            task_id=raw["task_id"],
-            task_description = TaskDescription(**raw["task_description"]),
-            task_properties = TaskProperties(**raw["task_properties"]),
-            task_runtime_state = TaskRuntimeState(**raw["task_runtime_state"])
-        )
 
     # Updates to task_runtime_state    
     def add_outcome(self, new_outcome : TaskOutcome):
