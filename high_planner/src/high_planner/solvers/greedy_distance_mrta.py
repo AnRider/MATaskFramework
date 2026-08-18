@@ -38,8 +38,9 @@ class greedy_distance_mrta(HighPlannerSolver):
 
 
         # Assigmen simulation: [An,Tn]
-        assignment_list = [[1,2], 
-                           [2,3],
-                           [3,1]]
+        assignment_list = [[1,1]#, 
+                           #[2,3],
+                           #[3,1]
+                           ]
 
         return assignment_list

@@ -9,7 +9,7 @@ from sys import stdout
 # internal modules
 from core.task_base import TaskInstance
 from core.agent_base import AgentInstance
-from core.communication_base import AgentAssignment, Assignment
+from core.communication_base import AgentAssignment, Assignment, HighPlannerCall
 from high_planner.high_planner_data_base import *
 
 # Logger constant configuration
@@ -119,9 +119,8 @@ class HighPlannerAdapter():
         for agent_assignemnt in assignment_list:
             for assignment in agent_assignemnt.assignment_queue:
                 task_id = assignment.task_id
-                description = problem_data["task_list"][task_id-1]
-                description_dict = json.loads(description)
-                assignment.task_description = description_dict["task_description"]
+                description = problem_data.task_list[task_id-1]
+                assignment.task_description = description
 
         #self.logger.debug(f"Solution adapted : {solution_dict}")
 
@@ -131,34 +130,37 @@ class HighPlannerAdapter():
         self.adapter_cfg = new_planner_adapter_cfg
 
     def resolve_parameter_map(self, mapping : ParameterMapping, adapter_info):
-        """
-        Resolve a single parameter mapping using the provided adapter information.
+        """ Resolve a single parameter mapping using the provided adapter information.
 
-        The source value is obtained from "adapter_info" according to the
-        mapping configuration. If an "adapter_method" is specified, it is
-        used to transform the source value into the target value. Otherwise,
-        the source value is assigned directly.
-
-        A configured constant "value"``" can be used instead of the adapter
-        information when specified.
+        Args:
+            mapping (ParameterMapping): Configuration defining the target parameter, 
+                the source data to use, an optional adapter method, or a constant value. 
+                Its parameters are:
+                - target: Name of the target parameter.
+                - source: Specification of source data used, can be None (use all adapter info),
+                          string (key name or object's attribute), int (list index) or a list (str or int). 
+                - adapter_method: Optional method used to transform the source value.
+                - value: Optional constant value used instead of source data.
+            adapter_info (list | dict | object): All posible source data. 
 
         Returns:
-            The resolved value for the target parameter.
+            value : The resolved value.
         """
         self.logger.debug(f"Resolving parameter mapping for {mapping.target}")
 
-        if mapping.value is not None:
+        # Constant value
+        if mapping.value is not None:                                                           
             return mapping.value
         else:
-            if mapping.source is None:
-                source_values = [adapter_info]                    # Single element
-            elif isinstance(mapping.source, int):
-                source_values = [adapter_info[mapping.source]]    # List
-            elif isinstance(mapping.source, str):
-                source_values = [adapter_info[mapping.source]]    # Dict
-            else:   
-                source_values = [adapter_info[source] for source in mapping.source]     # Several source elements
-                
+            # Get source values
+            if mapping.source is None:                                                          # Whole adapter info
+                source_values = [adapter_info] 
+            elif isinstance(mapping.source, (int,str)):                                         # Single element
+                source_values = [self._get_source_value(mapping.source, adapter_info)]   
+            elif isinstance(mapping.source, list):                                              # Several elements
+                source_values = [self._get_source_value(source, adapter_info) for source in mapping.source]     
+
+            # Optional adapter method
             if mapping.adapter_method is None:
                 value = source_values
             else:
@@ -167,6 +169,18 @@ class HighPlannerAdapter():
 
             return value
 
+    def _get_source_value(self, source, adapter_info):
+        # Get source value of the element specified in source
+        if isinstance(source, str):
+            if isinstance(adapter_info,dict):                                               # Key name for dictionary
+                source_value = [adapter_info[source]]    
+            elif isinstance(adapter_info,object):                                           # Attribute name for object
+                source_value = [getattr(adapter_info, source)] 
+        elif isinstance(source, int):                                               # Element position in list
+            source_value = [adapter_info[source]]
+
+        return source_value
+    
     """ 
     ---------------------------------------------------
     Method functions for diferent parameter adaptations
