@@ -6,9 +6,9 @@ from rich.tree import Tree
 # internal modules
 from core.agent_base import *
 from core.task_base import *
-from core.agent_update_base import *
+from core.communication_base import *
 from mission_manager.mission_manager_class import *
-from mission_manager.mission_data_base import *
+from mission_manager.mission_manager_data_base import *
 
 # create agent instance
 agent_description = AgentDescription()

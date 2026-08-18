@@ -5,7 +5,6 @@ from rich import print
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
-from mission_manager.mission_data_base import MissionProperties
 from core.task_base import *
 
 HP = HighPlanner("HP_default.yaml")

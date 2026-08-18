@@ -9,7 +9,7 @@ from sys import stdout
 # internal modules
 from core.task_base import TaskInstance
 from core.agent_base import AgentInstance
-from core.assignment_base import AgentAssignment, Assignment
+from core.communication_base import AgentAssignment, Assignment
 from high_planner.high_planner_data_base import *
 
 # Logger constant configuration

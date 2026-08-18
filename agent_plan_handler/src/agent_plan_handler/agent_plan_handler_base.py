@@ -14,8 +14,8 @@ from py_trees.trees import BehaviourTree
 
 # internal modules
 from core.agent_base import *
-from core.agent_update_base import *
-from core.assignment_base import AgentAssignment, Assignment
+from core.task_base import TaskOutcome
+from core.communication_base import AgentAssignment, Assignment, AgentUpdate, OutcomeUpdate
 from agent_plan_handler.behaviour_trees.root_tree import create_root_tree
 
 class AgentPlanHandler:

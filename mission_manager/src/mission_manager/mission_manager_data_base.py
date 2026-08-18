@@ -1,23 +1,13 @@
-""" This file contains auxiliar data classes for the mission manager module """
+""" Auxiliar data structures for the mission manager module """
 
 # IMPORTS
 # standard libraries 
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from copy import deepcopy
-import json
 
 # internal modules
 from core.agent_base import AgentStatus, AgentRuntimeState
-from core.agent_update_base import AgentUpdate
-from core.task_base import TaskStatus
-
-@dataclass
-class MissionProperties:
-    """ Description of global mission constrains or parameters """
-    mission_deadline : float | None = None
-
-    def to_json(self) -> str:
-        return json.dumps(asdict(self))
+from core.communication_base import AgentUpdate
 
 @dataclass
 class PlanningEvent:

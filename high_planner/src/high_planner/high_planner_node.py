@@ -5,8 +5,9 @@ from std_msgs.msg import String
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
+from core.communication_base import HighPlannerCall, AgentAssignment
 from interfaces.msg import HighPlannerCall as HighPlannerCallMsg
-from high_planner.ros_utils import ros_msg_to_dict
+
 
 class HighPlannerNode(HighPlanner, Node):
     def __init__(self, HP_config_file):
@@ -32,7 +33,7 @@ class HighPlannerNode(HighPlanner, Node):
         self.HP_adapter.logger.debug(f"Info received : {call_msg}")
 
         # Transform ros message into usable dictionary:
-        call_dict = ros_msg_to_dict(call_msg)
+        call_dict = (call_msg)
 
         # Process call information and start planning
         self.process_high_planner_call(call_dict)

@@ -5,7 +5,7 @@ from time import perf_counter_ns
 
 # internal modules
 from core.agent_base import AgentRuntimeState, AgentStatus, AgentInstance, AgentDescription
-from core.agent_update_base import AgentUpdate
+from core.communication_base import AgentUpdate
 
 agent_state = AgentRuntimeState(agent_status= AgentStatus.EXECUTING, current_task=5, current_role="hola")
 #original = AgentUpdate(3,agent_state)

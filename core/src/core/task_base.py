@@ -1,5 +1,4 @@
-# This file contains all data structures and base data clases 
-# necessary for tasks description.
+""" Data structures used for task description """
 
 # IMPORTS
 # standard libraries 

@@ -16,9 +16,9 @@ from sys import stdout
 # internal modules
 from core.task_base import *
 from core.agent_base import *
-from core.agent_update_base import *
-from mission_manager.mission_data_base import MissionProperties
-from mission_manager.mission_data_base import PlanningPolicy
+from core.communication_base import *
+from core.mission_base import MissionProperties
+from mission_manager.mission_manager_data_base import PlanningPolicy
 
 # Logger constant configuration
 # .../src/mission_manager/

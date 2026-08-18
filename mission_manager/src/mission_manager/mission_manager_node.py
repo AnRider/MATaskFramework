@@ -1,6 +1,5 @@
 # IMPORTS
 # standard libraries 
-import rclpy
 from rclpy.node import Node
 
 from std_msgs.msg import String
@@ -9,8 +8,11 @@ from time import perf_counter
 
 # internal modules
 from mission_manager.mission_manager_class import MissionManager
-from interfaces.msg import HighPlannerCall,AgentUpdate as AgentUpdateMsg, OutcomeUpdate as OutcomeUpdateMsg
-from core.agent_update_base import AgentUpdate, OutcomeUpdate
+from core.communication_base import HighPlannerCall, AgentUpdate, OutcomeUpdate     # Internal data structures
+from interfaces.msg import (                    # Custom ROS messages
+    HighPlannerCall as HighPlannerCallMsg,
+    AgentUpdate as AgentUpdateMsg, 
+    OutcomeUpdate as OutcomeUpdateMsg)
 
 class MissionManagerNode(MissionManager,Node):
     def __init__(self):
@@ -19,7 +21,7 @@ class MissionManagerNode(MissionManager,Node):
 
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(
-            msg_type=HighPlannerCall, 
+            msg_type=HighPlannerCallMsg, 
             topic='high_planner_call_topic', 
             qos_profile=3)
 
@@ -54,7 +56,7 @@ class MissionManagerNode(MissionManager,Node):
         # Message creationg from current Mission Manager Information
         start = perf_counter()
 
-        call_msg = HighPlannerCall()
+        call_msg = HighPlannerCallMsg()
         call_msg.mission_propieties = self.mission_properties.to_json()
         call_msg.task_list = [task.to_json() for task in self._tasks_list.values()]
         call_msg.agent_list = [agent.to_json() for agent in self._agents_list.values()]

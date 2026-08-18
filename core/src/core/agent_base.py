@@ -1,12 +1,9 @@
-""" 
-This file contains all data structures and base data clases 
-necessary for agent description. 
-"""
+""" Data structures used for agent description """
 
 # IMPORTS
 # standard libraries 
-from enum import Enum, auto
-from dataclasses import dataclass, field, asdict
+from enum import Enum
+from dataclasses import dataclass, field
 
 # internal modules
 from core.common.json_serializable import JsonSerializable

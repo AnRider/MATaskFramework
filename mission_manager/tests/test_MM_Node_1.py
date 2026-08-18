@@ -6,9 +6,9 @@ import rclpy
 # internal modules
 from core.agent_base import *
 from core.task_base import *
-from core.agent_update_base import *
+from core.communication_base import *
 from mission_manager.mission_manager_node import MissionManagerNode
-from mission_manager.mission_data_base import *
+from mission_manager.mission_manager_data_base import *
 
 # Start ros2
 rclpy.init()

@@ -18,6 +18,7 @@ from datetime import datetime
 from sys import stdout
 
 # internal modules
+from core.communication_base import HighPlannerCall
 from high_planner.high_planner_adapter import HighPlannerAdapter
 from high_planner.high_planner_solver import HighPlannerSolver
 
@@ -84,7 +85,7 @@ class HighPlanner():
         self.logger.info("High Planner instanced")
 
     # Main functions:
-    def process_high_planner_call(self,hp_call):
+    def process_high_planner_call(self, hp_call):
         self.logger.debug("Processing new planning call")
         # Adapt information received into solvers input format
         problem = self.HP_adapter.adapt_info2problem(hp_call)
