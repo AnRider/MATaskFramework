@@ -1,1 +1,0 @@
-/home/angela/TFG/MATaskFramework/ros2_ws/src/build/mission_manager/ament_cmake_environment_hooks/local_setup.bash
