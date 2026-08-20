@@ -7,7 +7,7 @@ from datetime import datetime
 from sys import stdout
 
 # internal modules
-from core.task_base import TaskInstance
+from core.task_base import TaskInstance, TaskDescription
 from core.agent_base import AgentInstance
 from core.communication_base import AgentAssignment, Assignment, HighPlannerCall
 from high_planner.high_planner_data_base import *
@@ -103,7 +103,7 @@ class HighPlannerAdapter():
 
         return problem
     
-    def adapt_solution2assigment(self, solution, problem_data):
+    def adapt_solution2assigment(self, solution, problem_data : HighPlannerCall):
         """ """
         self.logger.debug(f"Adapting solver output to assignments")
         parameter_map : ParameterMapping
@@ -119,7 +119,7 @@ class HighPlannerAdapter():
         for agent_assignemnt in assignment_list:
             for assignment in agent_assignemnt.assignment_queue:
                 task_id = assignment.task_id
-                description = problem_data.task_list[task_id-1]
+                description : TaskDescription = problem_data.task_list[task_id-1].task_description
                 assignment.task_description = description
 
         #self.logger.debug(f"Solution adapted : {solution_dict}")
@@ -216,9 +216,8 @@ class HighPlannerAdapter():
             agent_assignment = AgentAssignment(agent_id = agent_id)
 
             tasks_assigned = pair[1:]
-            for task in tasks_assigned:
-                agent_assignment.assignment_queue.append(Assignment(task))   
-                # TODO Task description
+            for task_id in tasks_assigned:
+                agent_assignment.assignment_queue.append(Assignment(task_id))
 
             assignment_list.append(agent_assignment)
 

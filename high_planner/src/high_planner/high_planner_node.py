@@ -1,14 +1,12 @@
 # IMPORTS
 # standard libraries 
 from rclpy.node import Node
-from std_msgs.msg import String
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
 from core.communication_base import HighPlannerCall, AgentAssignment
-from interfaces.msg import HighPlannerCall as HighPlannerCallMsg
-                            
-
+from interfaces.msg import (HighPlannerCall as HighPlannerCallMsg,
+                            AgentAssignment as AgentAssignmentMsg)
 
 class HighPlannerNode(HighPlanner, Node):
     def __init__(self, HP_config_file):
@@ -17,7 +15,7 @@ class HighPlannerNode(HighPlanner, Node):
 
         # Configure communications
         self.assigment_publisher = self.create_publisher( 
-            msg_type=String,
+            msg_type=AgentAssignmentMsg,
             topic="task_assigment_topic",
             qos_profile=15)
 
@@ -41,10 +39,20 @@ class HighPlannerNode(HighPlanner, Node):
         self.process_high_planner_call(call)
 
     # Publish 
-    def send_assigments(self, assigments : list[AgentAssignment]):
-        """ Send task assigment to agent via ros topic """
-        # TODO
-        #assigment_msg = AgentAssignmentMsg()
-        #self.logger.debug(f"Sending this assigment {assigment_msg}")
-        #self.assigment_publisher.publish(assigment_msg)
-        pass
+    def send_assigments(self, assigment_list : list[AgentAssignment]):
+        """ Send tasks assigments to agents via ros topic.
+        There is a common topic but a separate message for each agent. """
+        # Process and publish a message for agent
+        for agent_assigment in assigment_list:
+            # Create and fill new message, serializing only when necessary.
+            assigment_msg = AgentAssignmentMsg()
+
+            assigment_msg.agent_id = agent_assigment.agent_id                       # Directly int
+            assigment_msg.assignment_queue = [task_assignment.to_json()             # Serialize objects in list
+                                              for task_assignment 
+                                              in agent_assigment.assignment_queue]
+
+            # Publish message
+            self.logger.debug(f"Sending this assigment {assigment_msg}")
+            self.assigment_publisher.publish(assigment_msg)
+        
