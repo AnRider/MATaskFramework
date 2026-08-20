@@ -4,7 +4,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
+    from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
 
 import py_trees
 from py_trees.common import Status
@@ -24,6 +24,7 @@ class WaitAssignment(py_trees.behaviour.Behaviour):
         # Notify that the agent is idle only when there are no pending assignments.
         if len(self.aph.task_assignment_queue) == 0:
             self.aph.notify_state_update() 
+            print('Waiting for tasks assignments')
 
     def update(self):
         # Wait until an assignment is received
@@ -105,7 +106,7 @@ class FinnishTask(py_trees.behaviour.Behaviour):
         if tree_result is Status.SUCCESS:
             outcome = TaskOutcome.SUCCESS
         elif tree_result is Status.FAILURE:
-            outcome = TaskOutcome.FAILRE
+            outcome = TaskOutcome.FAILURE
 
         # Process (and send) outcome
         self.aph.finnish_task(outcome)

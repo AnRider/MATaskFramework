@@ -1,0 +1,86 @@
+""" ROS2 interface for the Agent Plan Handler """
+# IMPORTS
+# standard libraries 
+from rclpy.node import Node
+
+from std_msgs.msg import String
+
+from time import perf_counter
+
+# internal modules
+from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
+from core.agent_base import AgentDescription
+from core.communication_base import (AgentUpdate,                           # Internal data structures
+                                     OutcomeUpdate,             
+                                     AgentAssignments, 
+                                     TaskAssignment)     
+from interfaces.msg import (AgentAssignment as AgentAssignmentMsg,          # Custom ROS messages
+                            AgentUpdate as AgentUpdateMsg, 
+                            OutcomeUpdate as OutcomeUpdateMsg,
+                            )
+
+class AgentPlanHandlerNode(AgentPlanHandler,Node):
+    def __init__(self, description : AgentDescription, agent_id : int ):
+        
+        AgentPlanHandler.__init__(self, description, agent_id )
+
+        node_name = f"agent_plan_handler_{agent_id}"
+        Node.__init__(self, node_name)
+
+        # Publisher for the agent's state updates to the Mission Manager
+        self.state_update_publisher = self.create_publisher(
+            msg_type=AgentUpdateMsg, 
+            topic='agents_state_update', 
+            qos_profile=100)
+
+        # Publisher for the agent's state updates to the Mission Manager
+        self.outcome_update_publisher = self.create_publisher(
+            msg_type=OutcomeUpdateMsg, 
+            topic='task_outcome_update', 
+            qos_profile=20)
+
+        # Subcription to agent assignments topic published by High Planner
+        self.agent_update_subscription = self.create_subscription(
+            msg_type=AgentAssignmentMsg,
+            topic="agent_assignments",
+            callback=self.receive_assigments,
+            qos_profile=50)
+
+    # Publish 
+    def send_state_update(self, state_update : AgentUpdate):
+        """ Send agent's runtime state to Mission Manager via ros topic """
+        print("Publishing state update")
+        # Create and fill ros message
+        state_up_msg = AgentUpdateMsg()
+        state_up_msg.agent_id = state_update.agent_id
+        state_up_msg.runtime_state = state_update.runtime_state.to_json()
+
+        # Publish message created
+        self.state_update_publisher.publish(state_up_msg)
+        print(f"Published state update: {state_up_msg}")
+    
+    def send_task_outcome(self, outcome_update : OutcomeUpdate):
+        """ Send task outcome to Mission Manager via ros topic """
+        print("Publishing outcome")
+        # Create and fill ros message
+        outcome_up_msg = OutcomeUpdateMsg()
+        outcome_up_msg.task_id = outcome_update.task_id
+        outcome_up_msg.agent_id = outcome_update.agent_id
+        outcome_up_msg.outcome = outcome_update.outcome.value
+
+        # Publish message created
+        self.outcome_update_publisher.publish(outcome_up_msg)
+        print(f"Published task outcome update: {outcome_up_msg}")
+
+    # Subcribe
+    def receive_assigments(self, agent_assignments_msg : AgentAssignmentMsg):
+        """ Receive Agent assigments from High Planner via ros topic  """
+        # Create and fill data structure from ros message data
+        agent_assignments = AgentAssignments()
+        agent_assignments.agent_id = agent_assignments_msg.agent_id
+        assignments =  [TaskAssignment.from_json(assignment) for assignment 
+                        in agent_assignments_msg.assignment_queue]
+        agent_assignments.assignment_queue = assignments
+
+        # Process structure internally
+        self.process_agent_assignments(agent_assignments)

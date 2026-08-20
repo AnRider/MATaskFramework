@@ -98,13 +98,13 @@ class AgentPlanHandler:
             Comunications are implemented by derived clases """
         pass
 
-    def send_task_outcome(self, outcome_up : OutcomeUpdate):
+    def send_task_outcome(self, outcome_update : OutcomeUpdate):
         """ Send task outcome to Mission Manager.
             Comunications are implemented by derived clases """
         pass
 
-    def receive_assigment(self):
-        """ Receive Agent assigment from High Planner.
+    def receive_assigments(self):
+        """ Receive Agent assigments from High Planner.
             Comunications are implemented by derived clases """
         pass
 

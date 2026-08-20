@@ -2,7 +2,7 @@ from rich import print
 from core.agent_base import AgentDescription
 from core.communication_base import OutcomeUpdate, AgentAssignments, TaskAssignment
 from core.task_base import AgentRequirement, TaskOutcome, TaskDescription
-from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
+from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
 
 # Agent PH instance:
 a_description = AgentDescription(role_capacities = ["base"])

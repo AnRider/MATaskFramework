@@ -15,7 +15,7 @@ class TaskStatus(str,Enum):
     FINISHED = "FINISHED"
 
 class TaskOutcome(str,Enum):
-    FAILRE = "FAILRE"
+    FAILURE = "FAILURE"
     SUCCESS = "SUCCESS"
     INTERRUPTED = "INTERRUPTED"
     REJECTED = "REJECTED"

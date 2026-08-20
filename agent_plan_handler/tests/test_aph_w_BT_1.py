@@ -5,7 +5,7 @@ from time import sleep
 
 # internal modules
 from core.agent_base import AgentDescription
-from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
+from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
 from core.communication_base import TaskAssignment, AgentAssignments
 
 # Agent PH instance:

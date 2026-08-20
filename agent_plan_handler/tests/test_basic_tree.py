@@ -3,7 +3,7 @@
 import py_trees
 import time
 
-from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
+from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
 from agent_plan_handler.behaviour_trees.root_tree import create_root_tree, print_tree
 
 from core.agent_base import AgentDescription,AgentInstance
