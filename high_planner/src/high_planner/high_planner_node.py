@@ -4,7 +4,7 @@ from rclpy.node import Node
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
-from core.communication_base import HighPlannerCall, AgentAssignment
+from core.communication_base import HighPlannerCall, AgentAssignments
 from interfaces.msg import (HighPlannerCall as HighPlannerCallMsg,
                             AgentAssignment as AgentAssignmentMsg)
 
@@ -39,7 +39,7 @@ class HighPlannerNode(HighPlanner, Node):
         self.process_high_planner_call(call)
 
     # Publish 
-    def send_assigments(self, assigment_list : list[AgentAssignment]):
+    def send_assigments(self, assigment_list : list[AgentAssignments]):
         """ Send tasks assigments to agents via ros topic.
         There is a common topic but a separate message for each agent. """
         # Process and publish a message for agent

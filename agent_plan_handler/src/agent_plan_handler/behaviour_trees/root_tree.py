@@ -3,7 +3,7 @@ import py_trees
 from agent_plan_handler.behaviour_trees.subtrees.initial_subtree import create_initial_subtree
 from agent_plan_handler.behaviour_trees.subtrees.task_execution_subtrees import task_simulation_subtree
 from agent_plan_handler.behaviour_trees.composites.TryFinally_composite import TryFinally
-from agent_plan_handler.behaviour_trees.behaviours import core_behaviours
+from agent_plan_handler.behaviour_trees.behaviours.core_behaviours import FinnishTask
 
 
 def create_root_tree(agent_plan_handler):
@@ -19,7 +19,7 @@ def create_root_tree(agent_plan_handler):
 
 
     try_finally = TryFinally()
-    try_finally.add_children([excecution_subtree , core_behaviours.SendOutcome(agent_plan_handler)])
+    try_finally.add_children([excecution_subtree , FinnishTask(agent_plan_handler)])
     
 
     root.add_children([initial_assigment_subtree,

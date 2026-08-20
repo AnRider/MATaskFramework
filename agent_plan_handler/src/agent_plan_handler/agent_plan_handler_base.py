@@ -11,11 +11,12 @@ Each agent has its own posible actions and parameters so this class defines
 # IMPORTS
 # standard libraries 
 from py_trees.trees import BehaviourTree
+from copy import deepcopy
 
 # internal modules
 from core.agent_base import *
 from core.task_base import TaskOutcome
-from core.communication_base import AgentAssignment, Assignment, AgentUpdate, OutcomeUpdate
+from core.communication_base import AgentAssignments, TaskAssignment, AgentUpdate, OutcomeUpdate
 from agent_plan_handler.behaviour_trees.root_tree import create_root_tree
 
 class AgentPlanHandler:
@@ -32,9 +33,9 @@ class AgentPlanHandler:
         self.agent_instance = AgentInstance(agent_id = id, agent_description = description)
 
         #Start with empty task assigned queue:
-        self.task_assigment_queue : list[Assignment] = [] 
+        self.task_assignment_queue : list[TaskAssignment] = [] 
 
-        self.current_task_assigned : Assignment | None = None
+        self.current_task_assigned : TaskAssignment | None = None
 
         self.BT = self.create_behaviour_tree()
 
@@ -44,51 +45,68 @@ class AgentPlanHandler:
         """ Funtion for asking Mission Manager to assign a new agent id"""
         pass    # TODO
 
-    def create_update(self, outcome_update : OutcomeUpdate | None = None) -> AgentUpdate :
+    def notify_state_update(self):
+        state_update = self.create_state_update()
+        self.send_state_update(state_update)
+        print(f"Notifing state update: {state_update}")
+        return state_update
+
+    def create_state_update(self) -> AgentUpdate :
         """Funtion for creation of update message"""
-        update = AgentUpdate(agent_instance = self.agent_instance, outcome_update = outcome_update)
+        agent_id = self.agent_instance.agent_id
+        agent_state = deepcopy(self.agent_instance.agent_runtime_state)
+
+        update = AgentUpdate(agent_id, agent_state )
 
         return update
 
-    def create_outcome_update(self, task : int, outcome : TaskOutcome):
+    def create_outcome_update(self, task_id : int, outcome : TaskOutcome):
         """ Process new outcome of current task """
-        outcome_update = OutcomeUpdate(task_id = task, outcome=outcome)
+        agent_id = self.agent_instance.agent_id
+        outcome_update = OutcomeUpdate(task_id, agent_id, outcome)
 
         return outcome_update
 
     def finnish_task(self, outcome : TaskOutcome):
         # Save task finished
-        task = self.agent_instance.agent_runtime_state.current_task
+        task_id = self.agent_instance.agent_runtime_state.current_task
+        print(f'Finnishing task {task_id}')
+        if task_id is None:
+            raise RuntimeError("Cannot finish task: no current task assigned")
 
         # Return agent state to IDLE
         self.clear_current_task()
 
         # Create update message with task outcome
-        outcome_up = self.create_outcome_update(task,outcome)
-        up = self.create_update(outcome_up)
+        outcome_up = self.create_outcome_update(task_id, outcome)
 
-        # Send update 
-        self.sent_update(up)
+        # Send outcome update 
+        self.send_task_outcome(outcome_up)
 
-    def process_task_assigment(self, assigment : AgentAssignment ):
-        """ Process assigment queue message """
-        # For now receive a new assigment means discard old queue
-        self.task_assigment_queue = assigment.assignment_queue
+    def process_agent_assignments(self, agent_assignments : AgentAssignments):
+        """ Process agent assigment message """
+        if agent_assignments.agent_id == self.agent_instance.agent_id:
+            # For now receive a new assigment means discard old queue
+            self.task_assignment_queue : list[TaskAssignment] = agent_assignments.assignment_queue
+            print(f"Received new assignment: {agent_assignments.assignment_queue}")
+
+        pass    # Ignore the message if agent is not the intended recipient
 
     # Specified communication functions are defined in derived clases:
-    def sent_update(self, update : AgentUpdate):
-        # Missing the communication functions, it should be specified in derived class
-        print("Update sended")
-        #print(update)
+    def send_state_update(self, state_update : AgentUpdate):
+        """ Send agent's runtime state to Mission Manager.
+            Comunications are implemented by derived clases """
         pass
 
+    def send_task_outcome(self, outcome_up : OutcomeUpdate):
+        """ Send task outcome to Mission Manager.
+            Comunications are implemented by derived clases """
+        pass
 
-    def receive_task_assigment(self, agent_assigment):
-        print("Received task assigment")
-
-        # Missing the communication functions, it should be specified in derived class
-
-        self.process_task_assigment(agent_assigment)
+    def receive_assigment(self):
+        """ Receive Agent assigment from High Planner.
+            Comunications are implemented by derived clases """
+        pass
 
     # MAIN FUNCTIONALITY
     def create_behaviour_tree(self):

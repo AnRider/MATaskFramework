@@ -19,7 +19,7 @@ class AssignmentInfo(JsonSerializable):
 
 # Singular task assignment:
 @dataclass 
-class Assignment(JsonSerializable):
+class TaskAssignment(JsonSerializable):
     task_id : int
     task_role : str = ""
     task_description : TaskDescription = field(default_factory=TaskDescription)
@@ -27,9 +27,9 @@ class Assignment(JsonSerializable):
 
 # Agent assignment message structure
 @dataclass
-class AgentAssignment(JsonSerializable):
+class AgentAssignments(JsonSerializable):
     agent_id : int
-    assignment_queue : list[Assignment] = field(default_factory=list)
+    assignment_queue : list[TaskAssignment] = field(default_factory=list)
 
 """ ---- Planning messages: Mission Manager -> High Planner ------------ """
 @dataclass

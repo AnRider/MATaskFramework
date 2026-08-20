@@ -85,7 +85,7 @@ class HighPlanner():
         self.logger.info("High Planner instanced")
 
     # Main functions:
-    def process_high_planner_call(self, hp_call):
+    def process_high_planner_call(self, hp_call : HighPlannerCall):
         self.logger.debug("Processing new planning call")
         # Adapt information received into solvers input format
         problem = self.HP_adapter.adapt_info2problem(hp_call)

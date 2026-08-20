@@ -1,6 +1,6 @@
 from rich import print
 from core.agent_base import AgentDescription
-from core.communication_base import OutcomeUpdate, Assignment
+from core.communication_base import OutcomeUpdate, AgentAssignments, TaskAssignment
 from core.task_base import AgentRequirement, TaskOutcome, TaskDescription
 from agent_plan_handler.agent_plan_handler_base import AgentPlanHandler
 
@@ -12,13 +12,21 @@ print(agent)
 
 # Assign a task to agent
 task_descr = TaskDescription("basic_task", agent_requirements = AgentRequirement(role="base"))
-assigment = [ Assignment(task_id=2,task_role="base",task_description= task_descr) ]
+assigment = [ TaskAssignment(task_id=2,task_role="base",task_description= task_descr) ]
 print(assigment)
 
-agent.process_task_assigment(assigment)
+agent_assignments = AgentAssignments(agent.agent_instance.agent_id, [assigment])
+
+agent.process_agent_assignments(agent_assignments)
 
 print(agent)
 
+# Create Update for sending:
+up = agent.create_state_update()
+print(f"State update: {up}")
+
 # Process task outcome:
-Outcome_up = OutcomeUpdate(2,TaskOutcome.SUCCESS)
-agent.sent_update(outcome_update = Outcome_up)
+outcome = TaskOutcome.SUCCESS
+agent.finnish_task(outcome)       
+outcome_update = agent.create_outcome_update(2,outcome)
+print(f"Outcome update: {outcome_update}")

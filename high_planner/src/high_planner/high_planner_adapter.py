@@ -7,9 +7,8 @@ from datetime import datetime
 from sys import stdout
 
 # internal modules
-from core.task_base import TaskInstance, TaskDescription
-from core.agent_base import AgentInstance
-from core.communication_base import AgentAssignment, Assignment, HighPlannerCall
+from core.task_base import TaskDescription
+from core.communication_base import AgentAssignments, TaskAssignment, HighPlannerCall
 from high_planner.high_planner_data_base import *
 
 # Logger constant configuration
@@ -115,7 +114,7 @@ class HighPlannerAdapter():
             solution_dict[parameter_map.target] = value
 
         # Add task description from problem data:
-        assignment_list : list[AgentAssignment] = solution_dict["assignments"]
+        assignment_list : list[AgentAssignments] = solution_dict["assignments"]
         for agent_assignemnt in assignment_list:
             for assignment in agent_assignemnt.assignment_queue:
                 task_id = assignment.task_id
@@ -213,11 +212,11 @@ class HighPlannerAdapter():
 
             agent_id = pair[0]
 
-            agent_assignment = AgentAssignment(agent_id = agent_id)
+            agent_assignment = AgentAssignments(agent_id = agent_id)
 
             tasks_assigned = pair[1:]
             for task_id in tasks_assigned:
-                agent_assignment.assignment_queue.append(Assignment(task_id))
+                agent_assignment.assignment_queue.append(TaskAssignment(task_id))
 
             assignment_list.append(agent_assignment)
 
