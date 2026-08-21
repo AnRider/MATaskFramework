@@ -15,9 +15,9 @@ from interfaces.msg import (                    # Custom ROS messages
     OutcomeUpdate as OutcomeUpdateMsg)
 
 class MissionManagerNode(MissionManager,Node):
-    def __init__(self):
+    def __init__(self, initial_sceneario_path : str = None):
         Node.__init__(self, "mission_manager")
-        MissionManager.__init__(self)
+        MissionManager.__init__(self, initial_sceneario_path)
 
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(

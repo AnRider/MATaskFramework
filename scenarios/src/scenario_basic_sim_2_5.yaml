@@ -1,5 +1,5 @@
 # Basic scenario with only one tipe of task and agent.
-# Size: 5 tasks and 3 agents
+# Size: 5 tasks and 2 agents
 
 tasks_list:
   - task_id: 1

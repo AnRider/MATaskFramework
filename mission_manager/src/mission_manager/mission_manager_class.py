@@ -12,6 +12,7 @@ import logging
 from pathlib import Path
 from datetime import datetime
 from sys import stdout
+import yaml
 
 # internal modules
 from core.task_base import *
@@ -30,7 +31,7 @@ LOG_FILE = LOG_DIR / f"mission_manager_{timestamp}.log"
 class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
 
-    def __init__(self, initial_task_list : str = None,
+    def __init__(self, initial_sceneario_path : str = None,      # scenario file direction
                   logger = None,
                   log_file = None):
         # Logger configuration
@@ -59,6 +60,15 @@ class MissionManager():
         self._next_task_id : int = 1
         self._tasks_list : dict[ int : TaskInstance] = {}
         self._agents_list : dict[ int : AgentInstance] = {}
+
+        if initial_sceneario_path:
+            with open(initial_sceneario_path, "r") as f:
+                scenario_dict = yaml.safe_load(f)
+
+            self._tasks_list = [TaskInstance.from_dict(task) 
+                                for task in scenario_dict["tasks_list"]]
+            self._agents_list = [AgentInstance.from_dict(task) 
+                                for task in scenario_dict["agents_list"]]
 
         self.logger.info("Mission Manager instanced")
 
