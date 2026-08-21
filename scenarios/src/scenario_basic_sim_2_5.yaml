@@ -1,0 +1,57 @@
+# Basic scenario with only one tipe of task and agent.
+# Size: 5 tasks and 3 agents
+
+tasks_list:
+  - task_id: 1
+    task_description:
+      model_name: "Basic_task"
+      agent_requirements:
+        - role: 'basic'
+    task_properties:
+      deadline_time: 10.0
+
+  - task_id: 2
+    task_description:
+      model_name: "Basic_task"
+      agent_requirements:
+        - role: 'basic'
+    task_properties:
+      deadline_time: 10.0
+
+  - task_id: 3
+    task_description:
+      model_name: "Basic_task"
+      agent_requirements:
+        - role: 'basic'
+    task_properties:
+      deadline_time: 10.0
+
+  - task_id: 4
+    task_description:
+      model_name: "Basic_task"
+      agent_requirements:
+        - role: 'basic'
+    task_properties:
+      deadline_time: 10.0
+
+  - task_id: 5
+    task_description:
+      model_name: "Basic_task"
+      agent_requirements:
+        - role: "basic"
+    task_properties:
+      deadline_time: 10.0
+
+agents_list:
+  - agent_id: 1
+    agent_description:
+      model_name: "Basic_agent"
+      role_capacities:
+        - "basic"
+
+  - agent_id: 2
+    agent_description:
+      model_name: "Basic_agent"
+      role_capacities:
+        - "basic"
+
