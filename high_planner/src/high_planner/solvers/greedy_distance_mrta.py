@@ -32,12 +32,12 @@ class greedy_distance_mrta(HighPlannerSolver):
                     executing task 'i'.
 
                 Returns: assignment_list (list[tuple[int, int]]:)
-                    List of '(agent_idx, task_idx)' pairs representing the task
+                    List of '(agent_idx, task_id)' pairs representing the task
                     assigned to each agent.
         """
         """ FIRST VERSION: Homogeneous, single-agent tasks and Homogeneous robots"""
         # TODO
-        print(f"Compatibility matrix: {compatibility_matrix}")
+
         # Step 1 Calculate discance between all compatible task:
         # Initialice matrix with inf distances
         distances_matrix =  np.full(compatibility_matrix.shape, np.inf, dtype=float)

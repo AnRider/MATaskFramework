@@ -7,6 +7,7 @@ tasks_list:
       model_name: "Basic_task"
       agent_requirements:
         - role: 'basic'
+      location: [0.0, 0.0]
     task_properties:
       deadline_time: 10.0
 
@@ -15,6 +16,7 @@ tasks_list:
       model_name: "Basic_task"
       agent_requirements:
         - role: 'basic'
+      location: [5.0, 2.0]
     task_properties:
       deadline_time: 10.0
 
@@ -23,6 +25,7 @@ tasks_list:
       model_name: "Basic_task"
       agent_requirements:
         - role: 'basic'
+      location: [10.0, 0.0]
     task_properties:
       deadline_time: 10.0
 
@@ -31,6 +34,7 @@ tasks_list:
       model_name: "Basic_task"
       agent_requirements:
         - role: 'basic'
+      location: [3.0, 7.0]
     task_properties:
       deadline_time: 10.0
 
@@ -39,6 +43,7 @@ tasks_list:
       model_name: "Basic_task"
       agent_requirements:
         - role: "basic"
+      location: [10.0, 10.0]
     task_properties:
       deadline_time: 10.0
 

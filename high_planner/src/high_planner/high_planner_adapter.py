@@ -6,8 +6,11 @@ from pathlib import Path
 from datetime import datetime
 from sys import stdout
 
+import numpy as np          # Adaptation funcions
+
 # internal modules
-from core.task_base import TaskDescription
+from core.task_base import TaskInstance, TaskDescription
+from core.agent_base import AgentInstance, AgentDescription
 from core.communication_base import AgentAssignments, TaskAssignment, HighPlannerCall
 from high_planner.high_planner_data_base import *
 
@@ -172,11 +175,11 @@ class HighPlannerAdapter():
         # Get source value of the element specified in source
         if isinstance(source, str):
             if isinstance(adapter_info,dict):                                               # Key name for dictionary
-                source_value = [adapter_info[source]]    
+                source_value = adapter_info[source]    
             elif isinstance(adapter_info,object):                                           # Attribute name for object
-                source_value = [getattr(adapter_info, source)] 
+                source_value = getattr(adapter_info, source) 
         elif isinstance(source, int):                                               # Element position in list
-            source_value = [adapter_info[source]]
+            source_value = adapter_info[source]
 
         return source_value
     
@@ -186,24 +189,59 @@ class HighPlannerAdapter():
     ---------------------------------------------------- 
     """
     def _specify_problem_dimensions(self, tasks_list, agents_list):
-        self.logger.debug("_specify_problem_dimensions")
-        return ""
+        T = len(tasks_list)
+        A = len(agents_list)
+        #self.logger.debug(f"Problem dimensions : {(T,A)}")
+        return (T,A)
 
-    def _list_task_ubication(self, tasks_list):
-        self.logger.debug("_list_task_ubication")
-        task_location_list = []
-        for task in tasks_list:
-            pass
+    def _list_task_location(self, tasks_list : list[TaskInstance]
+                            )-> np.ndarray[float] :
+        # TODO Filter finished tasks 
+        filtered_list = tasks_list
 
-        return ""
+        # Create np.array of tasks locations
+        task_location_vector = np.zeros((len(filtered_list), 2), dtype=float)
+        for idx in range(task_location_vector.shape[0]):
+            task_location_vector[idx] = filtered_list[idx].task_description.location
+
+        #self.logger.debug(f"Adapted task location list as {task_location_vector}")
+        return task_location_vector
     
-    def _list_agent_ubication(self,agents_list):
-        self.logger.debug("Compatibility matrix")
-        return ""
+    def _list_agent_location(self, agents_list : list[AgentInstance]
+                             )-> np.ndarray[float] :
+        # TODO Filter available agents
+        filtered_list = agents_list
 
-    def _create_compatibility_matrix(self, tasks_list, agents_list):
-        self.logger.debug("Compatibility matrix")
-        return ""
+        # Create np.array of agents locations
+        agent_location_vector = np.zeros((len(filtered_list), 2), dtype=float)
+        for idx in range(agent_location_vector.shape[0]):
+            agent_location_vector[idx] = filtered_list[idx].agent_runtime_state.current_location
+
+        #self.logger.debug(f"Adapted agent location list as {agent_location_vector}")
+        return agent_location_vector
+
+    def _create_compatibility_matrix(self, tasks_list : list[TaskInstance],
+                                           agents_list : list[AgentInstance]
+                                           )-> np.ndarray[bool] :
+        # TODO Also filter tasks and agents - create a separated adapter method ?
+
+        (T,A) = self._specify_problem_dimensions(tasks_list , agents_list)
+
+        compatibility_matrix = np.zeros((T, A), dtype=bool) 
+
+        for task_idx in range(T):
+            for agent_idx in range(A):
+                # TODO multi-agent support
+                # Get role (str) requirement / capacity 
+                task_requirement = tasks_list[task_idx].task_description.agent_requirements[0].role
+                agent_capacity = agents_list[agent_idx].agent_description.role_capacities[0]
+
+                # Save True in compatibility if matches
+                if task_requirement == agent_capacity:
+                    compatibility_matrix[task_idx][agent_idx] = True
+            
+        #self.logger.debug(f"Created compatibility matrix : {compatibility_matrix}")
+        return compatibility_matrix
 
     def _agent_task_pairs_to_assignments(self, agent_task_pairs):
         # Basic assigment information as a dict{agent_id : list(task_id)}

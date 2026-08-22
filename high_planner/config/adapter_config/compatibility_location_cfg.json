@@ -2,17 +2,18 @@
     "solver_input"  : [
             {   
                 "target" : "problem_dimensions",                                       
-                "value" : [3,5]
+                "source" : ["task_list","agent_list"],
+                "adapter_method" : "_specify_problem_dimensions"
             },
             {
-                "target" : "task_matrix",                                       
+                "target" : "task_locations",                                       
                 "source" : "task_list",
-                "adapter_method" : "_list_task_ubication"
+                "adapter_method" : "_list_task_location"
             },
             {
-                "target" : "agent_matrix",                                       
+                "target" : "agent_locations",                                       
                 "source" : "agent_list",
-                "adapter_method" : "_list_agent_ubication"
+                "adapter_method" : "_list_agent_location"
             },
             {
                 "target" : "compatibility_matrix",                                       
