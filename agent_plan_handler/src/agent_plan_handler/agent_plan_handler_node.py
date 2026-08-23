@@ -1,11 +1,9 @@
 """ ROS2 interface for the Agent Plan Handler """
 # IMPORTS
 # standard libraries 
+import rclpy
 from rclpy.node import Node
-
-from std_msgs.msg import String
-
-from time import perf_counter
+from argparse import ArgumentParser
 
 # internal modules
 from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
@@ -84,3 +82,27 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
 
         # Process structure internally
         self.process_agent_assignments(agent_assignments)
+
+def run_agent_plan_handler_node(args=None):
+    """Initialize and run an Agent Plan Handler ROS2 node."""
+    # Parce argumentes between ros and python arguments:
+    parser = ArgumentParser()
+
+    parser.add_argument('--agent_description', type=str, default=None)
+    parser.add_argument('--agent_id', type=int, default=None)
+
+    python_args, ros_args = parser.parse_known_args(args)
+    print(f"ros arg: {ros_args}, python arg: {python_args}")
+
+    # Ros init
+    rclpy.init(args=ros_args)
+
+    # Node instance
+    node = AgentPlanHandlerNode(python_args.agent_description,
+                                python_args.agent_id)
+
+    try:
+        rclpy.spin(node)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
