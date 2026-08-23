@@ -1,5 +1,7 @@
+"""  """
 # IMPORTS
 # standard libraries 
+import rclpy
 from rclpy.node import Node
 
 from std_msgs.msg import String
@@ -15,6 +17,8 @@ from interfaces.msg import (                    # Custom ROS messages
     OutcomeUpdate as OutcomeUpdateMsg)
 
 class MissionManagerNode(MissionManager,Node):
+    """ ROS2 interface for Mission Manager """
+
     def __init__(self, initial_sceneario_path : str = None):
         Node.__init__(self, "mission_manager")
         MissionManager.__init__(self, initial_sceneario_path)
@@ -83,3 +87,16 @@ class MissionManagerNode(MissionManager,Node):
         """ Receive task creation / modification request via ros topic """
         self.logger.info("Received task request")
         pass
+
+
+def run_mission_manager_node(args=None):
+    """Initialize and run the Mission Manager ROS2 node."""
+    rclpy.init()
+
+    node = MissionManagerNode(args)
+
+    try:
+        rclpy.spin(node)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
