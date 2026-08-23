@@ -12,13 +12,13 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
 
     # Configuration parameters
-    scenario = LaunchConfiguration('initial_sceneario')
+    scenario = LaunchConfiguration('initial_scenario')
 
     scenarios_path = PathJoinSubstitution([FindPackageShare('scenarios'),'src'])
 
-    scenario_arg = DeclareLaunchArgument('initial_sceneario',
+    scenario_arg = DeclareLaunchArgument('initial_scenario',
                                          default_value=PathJoinSubstitution([
-                                                        scenarios_path, 
+                                                        FindPackageShare('scenarios'), 
                                                         'scenario_basic_sim_2_5.yaml'
                                                         ]),
                                          description="Path to the scenario configuration file.")
@@ -34,13 +34,12 @@ def generate_launch_description():
                 executable='mission_manager_node',
                 name='mission_manager',
                 output='screen',
-                parameters=[
-                    {'initial_sceneario_path': scenario}
+                arguments=[
+                    '--initial_scenario', scenario
                 ],
                 ros_arguments=[
                     '--log-level', 'INFO'
                 ],
-
             )  
 
 

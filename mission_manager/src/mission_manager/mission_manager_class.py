@@ -61,6 +61,7 @@ class MissionManager():
         self._tasks_list : dict[ int : TaskInstance] = {}
         self._agents_list : dict[ int : AgentInstance] = {}
 
+        self.logger.debug(f"Initial scenario : {initial_sceneario_path}")
         if initial_sceneario_path:
             with open(initial_sceneario_path, "r") as f:
                 scenario_dict = yaml.safe_load(f)
@@ -69,6 +70,7 @@ class MissionManager():
                                 for task in scenario_dict["tasks_list"]]
             self._agents_list = [AgentInstance.from_dict(task) 
                                 for task in scenario_dict["agents_list"]]
+            self.logger.debug(f"Num tasks: {len(self._tasks_list)}, Num agents: {len(self._agents_list)}")
 
         self.logger.info("Mission Manager instanced")
 

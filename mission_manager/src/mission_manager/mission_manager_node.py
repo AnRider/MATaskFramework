@@ -3,7 +3,7 @@
 # standard libraries 
 import rclpy
 from rclpy.node import Node
-
+from argparse import ArgumentParser
 from std_msgs.msg import String
 
 from time import perf_counter
@@ -91,9 +91,17 @@ class MissionManagerNode(MissionManager,Node):
 
 def run_mission_manager_node(args=None):
     """Initialize and run the Mission Manager ROS2 node."""
-    rclpy.init()
+    # Parce argumentes between ros and python arguments:
+    parser = ArgumentParser()
 
-    node = MissionManagerNode(args)
+    parser.add_argument('--initial_scenario', type=str, default=None)
+
+    python_args, ros_args = parser.parse_known_args(args)
+    print(f"ros arg: {ros_args}, python arg: {python_args}")
+
+    rclpy.init(args=ros_args)
+
+    node = MissionManagerNode(python_args.initial_scenario)
 
     try:
         rclpy.spin(node)
