@@ -1,6 +1,8 @@
 # IMPORTS
 # standard libraries 
+import rclpy
 from rclpy.node import Node
+from argparse import ArgumentParser
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
@@ -55,4 +57,23 @@ class HighPlannerNode(HighPlanner, Node):
             # Publish message
             self.logger.debug(f"Sending this assigment {assigment_msg}")
             self.assigment_publisher.publish(assigment_msg)
-        
+
+def run_high_planner_node(args=None):
+    """Initialize and run the High Planner ROS2 node."""
+    # Parce argumentes between ros and python arguments:
+    parser = ArgumentParser()
+
+    parser.add_argument('--HP_config', type=str, default=None)
+
+    python_args, ros_args = parser.parse_known_args(args)
+    print(f"ros arg: {ros_args}, python arg: {python_args}")
+
+    rclpy.init(args=ros_args)
+
+    node = HighPlannerNode(HP_config_file=python_args.HP_config)
+
+    try:
+        rclpy.spin(node)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
