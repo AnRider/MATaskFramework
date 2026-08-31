@@ -1,0 +1,31 @@
+from setuptools import find_packages, setup
+import os
+from glob import glob
+
+package_name = 'matask_bringup'
+
+setup(
+    name=package_name,
+    version='0.0.0',
+
+    # Packages to export
+    packages=find_packages(),
+
+    # Includes 
+    data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        # Include package.xml file
+        (os.path.join('share', package_name), ['package.xml']),
+        # Include all launch files.
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+    ],
+
+    install_requires=['setuptools'],
+    zip_safe=True,
+
+    # Scripts
+    entry_points={
+        'console_scripts': [
+        ],
+    },
+)
