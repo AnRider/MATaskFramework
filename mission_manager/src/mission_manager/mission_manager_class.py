@@ -72,11 +72,13 @@ class MissionManager():
             with open(initial_sceneario_path, "r") as f:
                 scenario_dict = yaml.safe_load(f)
 
-            self._tasks_list = [TaskInstance.from_dict(task) 
-                                for task in scenario_dict["tasks_list"]]
-            self._agents_list = [AgentInstance.from_dict(task) 
-                                for task in scenario_dict["agents_list"]]
+            self._tasks_list = {task["task_id"] : TaskInstance.from_dict(task) 
+                                for task in scenario_dict["tasks_list"]}
+            self._agents_list = {agent["agent_id"] :AgentInstance.from_dict(agent) 
+                                for agent in scenario_dict["agents_list"]}
             self.logger.debug(f"Num tasks: {len(self._tasks_list)}, Num agents: {len(self._agents_list)}")
+            self.logger.debug(f"_tasks_list: {self._tasks_list}")
+            self.logger.debug(f"_agents_list: {self._agents_list}")
 
         # Process MM configuration
         self.logger.debug(f"MM_config : {MM_config_file}")

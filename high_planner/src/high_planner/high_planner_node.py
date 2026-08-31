@@ -3,9 +3,13 @@
 import rclpy
 from rclpy.node import Node
 from argparse import ArgumentParser
+from rosidl_runtime_py.convert import message_to_ordereddict
 
 # internal modules
 from high_planner.high_planner_class import HighPlanner
+from core.mission_base import MissionProperties
+from core.agent_base import AgentInstance
+from core.task_base import TaskInstance
 from core.communication_base import HighPlannerCall, AgentAssignments
 from interfaces.msg import (HighPlannerCall as HighPlannerCallMsg,
                             AgentAssignment as AgentAssignmentMsg)
@@ -18,12 +22,12 @@ class HighPlannerNode(HighPlanner, Node):
         # Configure communications
         self.assigment_publisher = self.create_publisher( 
             msg_type=AgentAssignmentMsg,
-            topic="task_assigment_topic",
+            topic="agent_assignments",
             qos_profile=15)
 
         self.HP_call_subcription = self.create_subscription(
             msg_type=HighPlannerCallMsg, 
-            topic='high_planner_call_topic', 
+            topic='high_planner_call', 
             callback=self.receive_high_planner_call,
             qos_profile=3)
 
@@ -34,8 +38,11 @@ class HighPlannerNode(HighPlanner, Node):
         self.HP_adapter.logger.debug(f"Info received : {call_msg}")
 
         # Transform ros message into usable dictionary:
-
-        call = HighPlannerCall.from_json(call_msg)
+        call = HighPlannerCall(
+            mission_propieties=MissionProperties.from_json(call_msg.mission_propieties),
+            task_list=[TaskInstance.from_json(task) for task in call_msg.task_list],
+            agent_list=[AgentInstance.from_json(agent) for agent in call_msg.agent_list],
+        )
 
         # Process call information and start planning
         self.process_high_planner_call(call)

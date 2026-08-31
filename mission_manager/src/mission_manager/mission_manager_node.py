@@ -10,6 +10,7 @@ from time import perf_counter
 
 # internal modules
 from mission_manager.mission_manager_class import MissionManager
+from core.agent_base import AgentRuntimeState
 from core.communication_base import HighPlannerCall, AgentUpdate, OutcomeUpdate     # Internal data structures
 from interfaces.msg import (                    # Custom ROS messages
     HighPlannerCall as HighPlannerCallMsg,
@@ -27,20 +28,20 @@ class MissionManagerNode(MissionManager,Node):
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(
             msg_type=HighPlannerCallMsg, 
-            topic='high_planner_call_topic', 
+            topic='high_planner_call', 
             qos_profile=3)
 
         # Subcription to agent update topic
         self.agent_update_subscription = self.create_subscription(
             msg_type=AgentUpdateMsg,
-            topic="agent_update_topic",
+            topic="agents_state_update",
             callback=self.receive_agent_update,
             qos_profile=10)
 
         # Subcription to outcome update topic
         self.outcome_update_subscription = self.create_subscription(
             msg_type=OutcomeUpdateMsg,
-            topic="outcome_update_topic",
+            topic="task_outcome_update",
             callback=self.receive_outcome_update,
             qos_profile=10)
 
@@ -75,7 +76,9 @@ class MissionManagerNode(MissionManager,Node):
     def receive_agent_update(self, update_msg : AgentUpdateMsg):
         """ Receive comunication from agent via ros topic """
         self.logger.info("Received agent update")
-        update = AgentUpdate.from_json(update_msg)
+
+        update = AgentUpdate(agent_id=update_msg.agent_id, 
+                             runtime_state=AgentRuntimeState.from_json(update_msg.runtime_state))
         self.process_agent_update(update)
 
     def receive_outcome_update(self, outcome_msg : OutcomeUpdateMsg):

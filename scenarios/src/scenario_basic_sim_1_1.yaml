@@ -1,0 +1,20 @@
+# Basic scenario with only one tipe of task and agent.
+# Size: 1 task and 1 agent
+
+tasks_list:
+  - task_id: 1
+    task_description:
+      model_name: "Basic_task"
+      agent_requirements:
+        - role: 'basic'
+      location: [0.0, 0.0]
+    task_properties:
+      deadline_time: 10.0
+
+agents_list:
+  - agent_id: 1
+    agent_description:
+      model_name: "Basic_agent"
+      role_capacities:
+        - "basic"
+

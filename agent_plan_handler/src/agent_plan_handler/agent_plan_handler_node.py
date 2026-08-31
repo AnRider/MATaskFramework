@@ -93,8 +93,7 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
     def receive_assigments(self, agent_assignments_msg : AgentAssignmentMsg):
         """ Receive Agent assigments from High Planner via ros topic  """
         # Create and fill data structure from ros message data
-        agent_assignments = AgentAssignments()
-        agent_assignments.agent_id = agent_assignments_msg.agent_id
+        agent_assignments = AgentAssignments(agent_id=agent_assignments_msg.agent_id)
         assignments =  [TaskAssignment.from_json(assignment) for assignment 
                         in agent_assignments_msg.assignment_queue]
         agent_assignments.assignment_queue = assignments
