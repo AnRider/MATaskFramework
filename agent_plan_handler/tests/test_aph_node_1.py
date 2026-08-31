@@ -24,10 +24,4 @@ agent_assignments = AgentAssignments(agent_id=1,assignment_queue=[task,task2])
 agent.process_agent_assignments(agent_assignments)
 print("Here")
 
-# TODO : use ros for ticking automatelly
-tree = agent.BT
-
-while True:
-    tree.tick()
-
-    sleep(0.1)    # 10 Hz
+rclpy.spin(agent)

@@ -12,6 +12,10 @@ Each agent has its own posible actions and parameters so this class defines
 # standard libraries 
 from py_trees.trees import BehaviourTree
 from copy import deepcopy
+import logging
+from pathlib import Path
+from datetime import datetime
+from sys import stdout
 
 # internal modules
 from core.agent_base import *
@@ -19,8 +23,18 @@ from core.task_base import TaskOutcome
 from core.communication_base import AgentAssignments, TaskAssignment, AgentUpdate, OutcomeUpdate
 from agent_plan_handler.behaviour_trees.root_tree import create_root_tree
 
+# Logger constant configuration
+# .../src/mission_manager/
+LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+
+
+
 class AgentPlanHandler:
-    def __init__(self, description : AgentDescription, agent_id : int | None = None ):
+    def __init__(self, description : AgentDescription, agent_id : int | None = None,
+                logger = None,
+                log_file = None):
         """ """
         # Decide agent id
         if agent_id is None:
@@ -28,6 +42,27 @@ class AgentPlanHandler:
         else:
             id = agent_id
 
+        # Logger configuration
+        if not log_file:
+            # If no external log direction is provided, use logs folder inside module
+            LOG_FILE = LOG_DIR / f"agent_plan_handler_{id}_{timestamp}.log"
+            log_file = LOG_FILE
+            
+        if logger is not None:
+            # Use logger provided by the derived class (e.g. ROS logger)
+            self.logger = logger
+        else:
+            # If no logger is provided, use Python's standard logging
+            self.logger = logging.getLogger(f"Agent Plan Handler {agent_id}")
+            logging.basicConfig(
+                level=logging.DEBUG,
+                format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
+                handlers=[
+                    logging.StreamHandler(stdout),
+                    logging.FileHandler(log_file)
+                ]
+            )
+        
         # Create Agent Instance:
         # Initial runtime state is IDLE
         self.agent_instance = AgentInstance(agent_id = id, agent_description = description)
@@ -39,6 +74,8 @@ class AgentPlanHandler:
 
         self.BT = self.create_behaviour_tree()
 
+        self.logger.info(f"Agent Plan Handler {id} instanciated")
+
 
     # Internal functions for creating and processing messages for external communication
     def get_agent_id(self):
@@ -48,7 +85,7 @@ class AgentPlanHandler:
     def notify_state_update(self):
         state_update = self.create_state_update()
         self.send_state_update(state_update)
-        print(f"Notifing state update: {state_update}")
+        self.logger.debug(f"Notifing state update: {state_update}")
         return state_update
 
     def create_state_update(self) -> AgentUpdate :
@@ -70,7 +107,7 @@ class AgentPlanHandler:
     def finnish_task(self, outcome : TaskOutcome):
         # Save task finished
         task_id = self.agent_instance.agent_runtime_state.current_task
-        print(f'Finnishing task {task_id}')
+        self.logger.info(f'Finnishing task {task_id} with outcome {outcome.value}')
         if task_id is None:
             raise RuntimeError("Cannot finish task: no current task assigned")
 
@@ -88,7 +125,7 @@ class AgentPlanHandler:
         if agent_assignments.agent_id == self.agent_instance.agent_id:
             # For now receive a new assigment means discard old queue
             self.task_assignment_queue : list[TaskAssignment] = agent_assignments.assignment_queue
-            print(f"Received new assignment: {agent_assignments.assignment_queue}")
+            self.logger.debug(f"Received new assignment: {agent_assignments.assignment_queue}")
 
         pass    # Ignore the message if agent is not the intended recipient
 

@@ -3,11 +3,14 @@
 # standard libraries 
 import rclpy
 from rclpy.node import Node
+from py_trees_ros.trees import BehaviourTree
 from argparse import ArgumentParser
+
 
 # internal modules
 from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
 from core.agent_base import AgentDescription
+from agent_plan_handler.behaviour_trees.root_tree import create_root_tree
 from core.communication_base import (AgentUpdate,                           # Internal data structures
                                      OutcomeUpdate,             
                                      AgentAssignments, 
@@ -43,6 +46,22 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
             topic="agent_assignments",
             callback=self.receive_assigments,
             qos_profile=50)
+
+        # Start the Behaviour Tree with automatic periodic ROS ticking
+        self.BT.setup(node = self)
+
+        self.period_ms = 100    #TODO Make it configurable
+
+        self.BT.tick_tock(period_ms=self.period_ms)
+
+        self.logger.debug(f"Started Behaviour Tree with {self.period_ms} ms period")
+
+    # 
+    def create_behaviour_tree(self):
+        """ Create the agent BT as a ROS Behaviour Tree. """
+        self.logger.debug("Creating ROS Behaviour Tree Root")
+        root = create_root_tree(self)
+        return BehaviourTree(root)
 
     # Publish 
     def send_state_update(self, state_update : AgentUpdate):
@@ -82,6 +101,14 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
 
         # Process structure internally
         self.process_agent_assignments(agent_assignments)
+
+    def destroy_node(self):
+        """ Cleanly shut down the Agent Plan Handler and its Behaviour Tree. """
+        # Stop the BehaviourTree
+        self.BT.shutdown()
+
+        # Destroy the ROS node
+        Node.destroy_node()
 
 def run_agent_plan_handler_node(args=None):
     """Initialize and run an Agent Plan Handler ROS2 node."""
