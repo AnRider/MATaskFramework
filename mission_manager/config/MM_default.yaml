@@ -1,0 +1,8 @@
+planning_policy:
+  # Basic planning event when an agent gets idle status 
+  events_list:
+    - event_name: "Idle_agent_event"
+      to_agent_status_list:
+        - "IDLE"
+      # Default 'from_agent_status_list' is 'from any previour status'
+  

@@ -21,6 +21,10 @@ from core.communication_base import *
 from core.mission_base import MissionProperties
 from mission_manager.mission_manager_data_base import PlanningPolicy
 
+# .../mission_manager/config
+MM_CONFIG_PATH =  Path(__file__).resolve().parent.parent.parent / "config"
+
+
 # Logger constant configuration
 # .../src/mission_manager/
 LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
@@ -32,6 +36,7 @@ class MissionManager():
     """ Stores a list of tasks info and a list of agents info """
 
     def __init__(self, initial_sceneario_path : str = None,      # scenario file direction
+                  MM_config_file : str = "MM_default.yaml",
                   logger = None,
                   log_file = None):
         # Logger configuration
@@ -61,6 +66,7 @@ class MissionManager():
         self._tasks_list : dict[ int : TaskInstance] = {}
         self._agents_list : dict[ int : AgentInstance] = {}
 
+        # Process Initial Scenario parameter
         self.logger.debug(f"Initial scenario : {initial_sceneario_path}")
         if initial_sceneario_path:
             with open(initial_sceneario_path, "r") as f:
@@ -71,6 +77,16 @@ class MissionManager():
             self._agents_list = [AgentInstance.from_dict(task) 
                                 for task in scenario_dict["agents_list"]]
             self.logger.debug(f"Num tasks: {len(self._tasks_list)}, Num agents: {len(self._agents_list)}")
+
+        # Process MM configuration
+        self.logger.debug(f"MM_config : {MM_config_file}")
+        cfg_path = MM_CONFIG_PATH / MM_config_file
+        with open(cfg_path) as file:
+            MM_config = yaml.safe_load(file)
+
+            # Process Planning Policy parameter in configuration
+            self._planning_policy = PlanningPolicy.from_dict(MM_config["planning_policy"])
+            self.logger.debug(f"Using Planning Policy : {self._planning_policy}")
 
         self.logger.info("Mission Manager instanced")
 

@@ -19,9 +19,10 @@ from interfaces.msg import (                    # Custom ROS messages
 class MissionManagerNode(MissionManager,Node):
     """ ROS2 interface for Mission Manager """
 
-    def __init__(self, initial_sceneario_path : str = None):
+    def __init__(self, initial_sceneario_path : str = None,
+                 MM_config : str = "MM_default.yaml"):
         Node.__init__(self, "mission_manager")
-        MissionManager.__init__(self, initial_sceneario_path)
+        MissionManager.__init__(self, initial_sceneario_path, MM_config)
 
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(
@@ -95,13 +96,15 @@ def run_mission_manager_node(args=None):
     parser = ArgumentParser()
 
     parser.add_argument('--initial_scenario', type=str, default=None)
+    parser.add_argument('--MM_config', type=str, default=None)
 
     python_args, ros_args = parser.parse_known_args(args)
     print(f"ros arg: {ros_args}, python arg: {python_args}")
 
     rclpy.init(args=ros_args)
 
-    node = MissionManagerNode(python_args.initial_scenario)
+    node = MissionManagerNode(python_args.initial_scenario,
+                              python_args.MM_config)
 
     try:
         rclpy.spin(node)

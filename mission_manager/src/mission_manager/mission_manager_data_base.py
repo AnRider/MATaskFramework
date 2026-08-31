@@ -8,11 +8,12 @@ from copy import deepcopy
 # internal modules
 from core.agent_base import AgentStatus, AgentRuntimeState
 from core.communication_base import AgentUpdate
+from core.common.json_serializable import JsonSerializable
 
 @dataclass
-class PlanningEvent:
+class PlanningEvent(JsonSerializable):
     to_agent_status_list : list[AgentStatus] = field(default_factory=list) 
-    from_agent_status_list : list[AgentStatus] = field(default_factory=list)   
+    from_agent_status_list : list[AgentStatus] = field(default_factory = lambda: list(AgentStatus))   
     event_name : str = ""
         
     def match(self, update : AgentUpdate, 
@@ -28,7 +29,7 @@ class PlanningEvent:
             return False
 
 @dataclass
-class PlanningPolicy:
+class PlanningPolicy(JsonSerializable):
     """ Description of the events that trigger mission's replanning """
     events_list : list[PlanningEvent] = field(default_factory=list)
 

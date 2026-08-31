@@ -11,10 +11,8 @@ from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description():
 
-    # Configuration parameters
+    # Initial scenario paramater
     scenario = LaunchConfiguration('initial_scenario')
-
-    scenarios_path = PathJoinSubstitution([FindPackageShare('scenarios'),'src'])
 
     scenario_arg = DeclareLaunchArgument('initial_scenario',
                                          default_value=PathJoinSubstitution([
@@ -23,8 +21,16 @@ def generate_launch_description():
                                                         ]),
                                          description="Path to the scenario configuration file.")
         
-    # TODO: 
-    #planning_policy = LaunchConfiguration('planning_policy')
+
+    # Configuration parameter
+    # Includes planning policy
+    MM_config = LaunchConfiguration('MM_config')
+
+    MM_config_arg = DeclareLaunchArgument('MM_config',
+                                         default_value='MM_default.yaml',
+                                         description="Mission Manager configuration file name"
+                                         "(in mission_manager/config)")
+        
 
 
 
@@ -35,7 +41,8 @@ def generate_launch_description():
                 name='mission_manager',
                 output='screen',
                 arguments=[
-                    '--initial_scenario', scenario
+                    '--initial_scenario', scenario,
+                    '--MM_config', MM_config
                 ],
                 ros_arguments=[
                     '--log-level', 'INFO'
@@ -45,5 +52,6 @@ def generate_launch_description():
 
     return LaunchDescription([
         scenario_arg,
+        MM_config_arg,
         mission_manager_node
     ])

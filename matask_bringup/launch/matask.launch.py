@@ -26,13 +26,22 @@ def generate_launch_description():
                                          description="Path to the scenario configuration file containing " \
                                                      "the initial tasks and agents information. ")
 
-    # Configuration parameters
+    # Mission Manager Configuration parameter (includes planning policy)
+    MM_config = LaunchConfiguration('MM_config')
+
+    MM_config_arg = DeclareLaunchArgument('MM_config',
+                                         default_value='MM_default.yaml',
+                                         description="Mission Manager configuration file name"
+                                         "(in mission_manager/config)")
+
+    # High Planner Configuration parameter (includes solver)
     HP_config = LaunchConfiguration('HP_config')
 
     HP_config_arg = DeclareLaunchArgument('HP_config',
                                          default_value='HP_default.yaml',
-                                         description="Path to the High Planner configuration file.")
-        
+                                         description="High Planner configuration file name"
+                                                     "(in high_planner/config)")
+     
 
     # All individual launchs are called, passing scenario info when necessary
     nodes = []
@@ -48,7 +57,8 @@ def generate_launch_description():
                 ])
             ),
             launch_arguments={
-                'initial_scenario': scenario
+                'initial_scenario': scenario,
+                'MM_config' : MM_config
             }.items()
         )
     )
@@ -90,6 +100,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         scenario_arg,
+        MM_config_arg,
         HP_config_arg,
         *nodes 
     ])
