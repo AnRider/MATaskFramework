@@ -19,8 +19,9 @@ class HighPlannerNode(HighPlanner, Node):
         
         Node.__init__(self, "high_planner")
 
-        self.logger = rclpy.logging.get_logger("High Planner")
-        HighPlanner.__init__(self, HP_config_file, logger=self.logger)
+        get_ros_logger = rclpy.logging.get_logger
+
+        HighPlanner.__init__(self, HP_config_file, get_logger=get_ros_logger)
         # Configure communications
         self.assigment_publisher = self.create_publisher( 
             msg_type=AgentAssignmentMsg,

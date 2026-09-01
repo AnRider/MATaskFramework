@@ -32,19 +32,19 @@ class HighPlannerAdapter():
     def __init__(self, planner_adapter_cfg : PlannerAdapterConfig | None = None, 
                  cfg_file : str = "" ,
                  cfg_dir : str = "",
-                 logger = None,
+                 get_logger = None,
                  log_file = None):
         
         # Logger configuration
         if not log_file:
             # If no external log direction is provided, use logs folder inside module
             log_file = LOG_FILE
-        if logger is not None:
+        if get_logger is not None:
             # Use logger provided by the derived class (e.g. ROS logger)
-            self.logger = logger
+            self.logger = get_logger("high_planner.adapter")
         else:
             # If no logger is provided, use Python's standard logging
-            self.logger = logging.getLogger("High Planner Adapter")
+            self.logger = logging.getLogger("high_planner.adapter")
             logging.basicConfig(
                 level=logging.DEBUG,
                 format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
@@ -217,7 +217,7 @@ class HighPlannerAdapter():
 
         for agent in agents_list:
             agent : AgentInstance
-            if agent.agent_runtime_state.agent_status == "FINISHED":
+            if agent.agent_runtime_state.agent_status in ("FINISHED","UNAVAILABLE"):
                 # Do not include 'finished' tasks in solver's input 
                 continue
 

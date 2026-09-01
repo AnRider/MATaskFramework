@@ -34,19 +34,19 @@ LOG_FILE = LOG_DIR / f"high_planner_{timestamp}.log"
 
 class HighPlanner():
     def __init__(self, HP_config_file : str,
-                 logger = None,
+                 get_logger = None,
                  log_file = None):
                          
         # Logger configuration
         if not log_file:
             # If no external log direction is provided, use logs folder inside module
             log_file = LOG_FILE
-        if logger is not None:
+        if get_logger is not None:
             # Use logger provided by the derived class (e.g. ROS logger)
-            self.logger = logger
+            self.logger = get_logger("high_planner")
         else:
             # If no logger is provided, use Python's standard logging
-            self.logger = logging.getLogger("High Planner")
+            self.logger = logging.getLogger("high_planner")
             logging.basicConfig(
                 level=logging.DEBUG,
                 format="[%(levelname)s] %(asctime)s - %(name)s: %(message)s",
@@ -65,20 +65,20 @@ class HighPlanner():
             self.config = yaml.safe_load(file)
 
         # Instanciate solver
-        self.logger.debug("Creating High Planner Solver instance")
         solver_name = self.config["solver"]["name"]
-        self.solver: HighPlannerSolver = self._load_solver(solver_name)
+        self.logger.debug(f"Creating High Planner Solver {solver_name}")
+        self.solver: HighPlannerSolver = self._load_solver(solver_name, get_logger)
 
         # Instanciate Adapter
         adapter_cfg = {
                 "cfg_file": self.config["adapter"]["adapter_cfg_file"], 
                 "cfg_dir" : HP_CONFIG_PATH / "adapter_config",
-                "logger"  : self.logger
+                "get_logger"  : get_logger
                 }
         
         if self.config["adapter"]["name"]:
             adapter_name = self.config["adapter"]["name"]
-            self.HP_adapter : HighPlannerAdapter = self._load_adapter(adapter_name,adapter_cfg)
+            self.HP_adapter : HighPlannerAdapter = self._load_adapter(adapter_name, adapter_cfg, get_logger)
         else:
             self.HP_adapter : HighPlannerAdapter = HighPlannerAdapter(**adapter_cfg)
 
@@ -101,7 +101,7 @@ class HighPlanner():
 
         # Check if there is assigments:
         if assignments is None:
-            self.logger.warning("No assignments returned form solver.")
+            self.logger.warning("No assignments returned from solver.")
         else:
             self.logger.debug(f"Solution adapted: {assignments}")
             # Send assignments to agents 
@@ -120,7 +120,7 @@ class HighPlanner():
         pass
 
     # Internal functions:
-    def _load_solver(self, solver_name : str ) -> HighPlannerSolver:
+    def _load_solver(self, solver_name : str, get_logger ) -> HighPlannerSolver:
         module = importlib.import_module(
             f".solvers.{solver_name}",
             package=__package__
@@ -133,9 +133,9 @@ class HighPlanner():
                 f"Solver '{solver_name}' must inherit from HighPlannerSolver"
             )
 
-        return solver_class()
+        return solver_class(get_logger=get_logger)
 
-    def _load_adapter(self, adapter_name : str , adapter_cfg) -> HighPlannerAdapter:
+    def _load_adapter(self, adapter_name : str , adapter_cfg, get_logger) -> HighPlannerAdapter:
         module = importlib.import_module(
             f".adapters.{adapter_name}",
             package=__package__
@@ -148,4 +148,4 @@ class HighPlanner():
                 f"Adapter '{adapter_name}' must inherit from HighPlannerAdapter"
             )
 
-        return adapter_class(**adapter_cfg,logger=self.logger)
+        return adapter_class(**adapter_cfg, get_logger=get_logger)

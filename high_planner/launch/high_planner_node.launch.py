@@ -26,7 +26,9 @@ def generate_launch_description():
                     '--HP_config', HP_config
                 ],
                 ros_arguments=[
-                    '--log-level', 'INFO'
+                    '--log-level', "high_planner:=INFO",
+                    #'--log-level', "high_planner.adapter:=INFO",       # Overrides general 'high_planner' logging level
+                    #'--log-level', "high_planner.solver:=DEBUG",
                 ],
             )  
 

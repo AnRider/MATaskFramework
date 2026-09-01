@@ -1,7 +1,6 @@
 # IMPORTS
 # external libraries
 import numpy as np
-from rich import print # TEMPORAL
 
 # internal modules
 from high_planner.high_planner_solver import *
@@ -48,14 +47,14 @@ class greedy_distance_mrta(HighPlannerSolver):
 
         # Get indexes for compatible pairs 
         task_idx, agent_idx = np.where(compatibility_matrix)
-        print(f"Compatible pairs: {[agent_idx,task_idx]}")
+        self.logger.debug(f"Compatible pairs: {[agent_idx,task_idx]}")
 
         # Calculate and save compatible pairs distances
         distances_matrix[task_idx, agent_idx] = np.linalg.norm(
             task_locations[task_idx] - agent_locations[agent_idx],
             axis=1
         )
-        print(f"Distances: {distances_matrix}")
+        self.logger.debug(f"Distances: {distances_matrix}")
 
         # Step 2: Assign agent to its closest task in order of apariences.
 
@@ -75,7 +74,7 @@ class greedy_distance_mrta(HighPlannerSolver):
                 agent_distances,
                 np.inf
             )
-            print(f"Masked distances: {masked_distances}")
+            self.logger.debug(f"Masked distances: {masked_distances}")
 
             # Check if there is any available and compatible task 
             if np.all(np.isinf(masked_distances)):
@@ -90,6 +89,6 @@ class greedy_distance_mrta(HighPlannerSolver):
             # Update task as not available
             task_available[task_idx] = False
         
-        print(f"Assignment_list: {assignment_list}")
+        self.logger.debug(f"Assignment_list: {assignment_list}")
         
         return assignment_list
