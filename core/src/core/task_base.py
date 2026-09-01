@@ -62,7 +62,7 @@ class TaskProperties(JsonSerializable):
     #time_window : TimeWindow
     deadline_time : float
     initial_time : float = 0.0
-    max_tries : int = 3
+    max_tries : int = 1
 
     def __post_init__(self):
         if self.max_tries <= 0:
