@@ -61,6 +61,8 @@ class HighPlannerAdapter():
         else:
             self.import_adapter_cfg_json(cfg_file, cfg_dir)
 
+        self._additional_adapting_info = {}  # Temporary information required to reverse the last adaptation
+
         self.logger.info("High Planner Adapter instanced")
 
     def import_adapter_cfg_json(self, file_name : str ,file_dir : str = ""):
@@ -118,11 +120,12 @@ class HighPlannerAdapter():
 
         # Add task description from problem data:
         assignment_list : list[AgentAssignments] = solution_dict["assignments"]
-        for agent_assignemnt in assignment_list:
-            for assignment in agent_assignemnt.assignment_queue:
-                task_id = assignment.task_id
-                description : TaskDescription = problem_data.task_list[task_id-1].task_description
-                assignment.task_description = description
+        if assignment_list is not None and len(assignment_list) != 0:
+            for agent_assignemnt in assignment_list:
+                for assignment in agent_assignemnt.assignment_queue:
+                    task_id = assignment.task_id
+                    description : TaskDescription = problem_data.task_list[task_id-1].task_description
+                    assignment.task_description = description
 
         #self.logger.debug(f"Solution adapted : {solution_dict}")
 
@@ -188,6 +191,43 @@ class HighPlannerAdapter():
     Method functions for diferent parameter adaptations
     ---------------------------------------------------- 
     """
+
+    def _filter_finished_tasks(self, tasks_list : list[TaskInstance]):
+        # Filter finished tasks 
+        filtered_tasks = []     
+        solver_task_ids = []    # Maps each task index passed to the solver to the corresponding task id
+
+        for task in tasks_list:
+            task : TaskInstance
+            if task.task_runtime_state.task_status == "FINISHED":
+                # Do not include 'finished' tasks in solver's input 
+                continue
+
+            filtered_tasks.append(task)
+            solver_task_ids.append(task.task_id)
+
+        self._additional_adapting_info["solver_task_ids"] = solver_task_ids     # Save in temporary variable for later used in reverse adapting
+
+        return filtered_tasks
+
+    def _filter_unavaible_agents(self, agents_list : list[AgentInstance]):
+        # Filter finished or unavalible agents 
+        filtered_agents = []     
+        solver_agent_ids = []    # Maps each agent index passed to the solver to the corresponding agent id
+
+        for agent in agents_list:
+            agent : AgentInstance
+            if agent.agent_runtime_state.agent_status == "FINISHED":
+                # Do not include 'finished' tasks in solver's input 
+                continue
+
+            filtered_agents.append(agent)
+            solver_agent_ids.append(agent.agent_id)
+
+        self._additional_adapting_info["solver_agent_ids"] = solver_agent_ids     # Save in temporary variable for later used in reverse adapting
+
+        return filtered_agents
+
     def _specify_problem_dimensions(self, tasks_list, agents_list):
         T = len(tasks_list)
         A = len(agents_list)
@@ -196,26 +236,26 @@ class HighPlannerAdapter():
 
     def _list_task_location(self, tasks_list : list[TaskInstance]
                             )-> np.ndarray[float] :
-        # TODO Filter finished tasks 
-        filtered_list = tasks_list
+        # Filter finished tasks 
+        filtered_tasks = self._filter_finished_tasks(tasks_list)
 
         # Create np.array of tasks locations
-        task_location_vector = np.zeros((len(filtered_list), 2), dtype=float)
+        task_location_vector = np.zeros((len(filtered_tasks), 2), dtype=float)
         for idx in range(task_location_vector.shape[0]):
-            task_location_vector[idx] = filtered_list[idx].task_description.location
+            task_location_vector[idx] = filtered_tasks[idx].task_description.location
 
         #self.logger.debug(f"Adapted task location list as {task_location_vector}")
         return task_location_vector
     
     def _list_agent_location(self, agents_list : list[AgentInstance]
                              )-> np.ndarray[float] :
-        # TODO Filter available agents
-        filtered_list = agents_list
+        # filtered_tasks Filter available agents
+        filtered_agents = self._filter_unavaible_agents(agents_list)
 
         # Create np.array of agents locations
-        agent_location_vector = np.zeros((len(filtered_list), 2), dtype=float)
+        agent_location_vector = np.zeros((len(filtered_agents), 2), dtype=float)
         for idx in range(agent_location_vector.shape[0]):
-            agent_location_vector[idx] = filtered_list[idx].agent_runtime_state.current_location
+            agent_location_vector[idx] = filtered_agents[idx].agent_runtime_state.current_location
 
         #self.logger.debug(f"Adapted agent location list as {agent_location_vector}")
         return agent_location_vector
@@ -245,16 +285,24 @@ class HighPlannerAdapter():
 
     def _agent_task_pairs_to_assignments(self, agent_task_pairs):
         # Basic assigment information as a dict{agent_id : list(task_id)}
+
+        # Recover mapping of task index passed to the solver to the corresponding task ID. And erased temporary key
+        solver_task_ids = self._additional_adapting_info.pop("solver_task_ids")     
+        solver_agent_ids = self._additional_adapting_info.pop("solver_agent_ids")
+
+        if agent_task_pairs is None or len(agent_task_pairs) == 0:
+            return None
+        
         assignment_list = []
         for pair in agent_task_pairs:
 
-            agent_id = pair[0]
+            agent_idx = pair[0]
 
-            agent_assignment = AgentAssignments(agent_id = agent_id)
+            agent_assignment = AgentAssignments(agent_id = solver_agent_ids[agent_idx])    
 
             tasks_assigned = pair[1:]
-            for task_id in tasks_assigned:
-                agent_assignment.assignment_queue.append(TaskAssignment(task_id))
+            for task_idx in tasks_assigned:
+                agent_assignment.assignment_queue.append(TaskAssignment(task_id=solver_task_ids[task_idx]))
 
             assignment_list.append(agent_assignment)
 

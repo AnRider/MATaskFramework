@@ -123,6 +123,7 @@ class MissionManager():
         task_id = outcome_update.task_id
         self.logger.debug(f"Processing outcome update for task {task_id}")
         self._tasks_list[task_id].add_outcome(outcome_update.outcome)
+        self.logger.debug(f"Updated task info: {self._tasks_list[task_id]}")
 
     # Process task request
     def process_task_request(task_request : TaskRequest):

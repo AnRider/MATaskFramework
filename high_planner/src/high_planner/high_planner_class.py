@@ -98,10 +98,14 @@ class HighPlanner():
         # Adapt solver output into systems assignment format
         solution_dict = self.HP_adapter.adapt_solution2assigment(solution,hp_call)
         assignments = solution_dict["assignments"]
-        self.logger.debug(f"Solution adapted: {assignments}")
 
-        # Send assignments to agents 
-        self.send_assigments(assignments)
+        # Check if there is assigments:
+        if assignments is None:
+            self.logger.warning("No assignments returned form solver.")
+        else:
+            self.logger.debug(f"Solution adapted: {assignments}")
+            # Send assignments to agents 
+            self.send_assigments(assignments)
 
     # Comunications:
     def receive_high_planner_call(self):

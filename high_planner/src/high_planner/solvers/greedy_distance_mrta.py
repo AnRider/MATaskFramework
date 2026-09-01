@@ -38,6 +38,10 @@ class greedy_distance_mrta(HighPlannerSolver):
         """ FIRST VERSION: Homogeneous, single-agent tasks and Homogeneous robots"""
         # TODO
 
+        # Check if there is active tasks that need assignment 
+        if len(task_locations) == 0:
+            return None
+
         # Step 1 Calculate discance between all compatible task:
         # Initialice matrix with inf distances
         distances_matrix =  np.full(compatibility_matrix.shape, np.inf, dtype=float)

@@ -3,6 +3,7 @@
 # standard libraries 
 import rclpy
 from rclpy.node import Node
+from rosidl_runtime_py.convert import message_to_ordereddict
 from argparse import ArgumentParser
 from std_msgs.msg import String
 
@@ -83,8 +84,9 @@ class MissionManagerNode(MissionManager,Node):
 
     def receive_outcome_update(self, outcome_msg : OutcomeUpdateMsg):
         """ Receive task creation / modification request via ros topic """
-        self.logger.info("Received task request")
-        outcome_update = OutcomeUpdate.from_json(outcome_msg)
+        self.logger.info("Received outcome update")
+        update_dict = dict(message_to_ordereddict(outcome_msg))
+        outcome_update = OutcomeUpdate.from_dict(update_dict)
         self.process_outcome_update(outcome_update)
 
     def receive_task_request(self, request_msg):
