@@ -16,6 +16,7 @@ import importlib
 import logging
 from datetime import datetime
 from sys import stdout
+from time import perf_counter
 
 # internal modules
 from core.communication_base import HighPlannerCall
@@ -87,6 +88,7 @@ class HighPlanner():
     # Main functions:
     def process_high_planner_call(self, hp_call : HighPlannerCall):
         self.logger.debug("Processing new planning call")
+        start = perf_counter()
         # Adapt information received into solvers input format
         problem = self.HP_adapter.adapt_info2problem(hp_call)
         self.logger.debug(f"Problem adapted: {problem}")
@@ -99,11 +101,15 @@ class HighPlanner():
         solution_dict = self.HP_adapter.adapt_solution2assigment(solution,hp_call)
         assignments = solution_dict["assignments"]
 
+        finnish = perf_counter()
+
+        self.logger.info(f"Planning completed: assignments={len(assignments)}, duration={finnish - start} ms")
+        self.logger.debug(f"Assigments: {assignments}")
+
         # Check if there is assigments:
-        if assignments is None:
+        if len(assignments) == 0:
             self.logger.warning("No assignments returned from solver.")
         else:
-            self.logger.debug(f"Solution adapted: {assignments}")
             # Send assignments to agents 
             self.send_assigments(assignments)
 

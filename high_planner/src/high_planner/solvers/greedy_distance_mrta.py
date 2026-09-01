@@ -36,10 +36,12 @@ class greedy_distance_mrta(HighPlannerSolver):
         """
         """ FIRST VERSION: Homogeneous, single-agent tasks and Homogeneous robots"""
         # TODO
+        assignment_list = []
 
         # Check if there is active tasks that need assignment 
         if task_locations.size == 0:
-            return None
+            self.logger.warning(f"Recived none pending tasks")
+            return []  # Empty list
 
         # Step 1 Calculate discance between all compatible task:
         # Initialice matrix with inf distances
@@ -61,7 +63,6 @@ class greedy_distance_mrta(HighPlannerSolver):
         # In the begining all task are available
         task_available = np.ones(distances_matrix.shape[0], dtype=bool)
 
-        assignment_list = []
 
         # Assign closest task to each agent in order
         for agent_idx in range(distances_matrix.shape[1]):

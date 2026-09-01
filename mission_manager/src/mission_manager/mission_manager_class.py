@@ -67,7 +67,6 @@ class MissionManager():
         self._agents_list : dict[ int : AgentInstance] = {}
 
         # Process Initial Scenario parameter
-        self.logger.debug(f"Initial scenario : {initial_sceneario_path}")
         if initial_sceneario_path:
             with open(initial_sceneario_path, "r") as f:
                 scenario_dict = yaml.safe_load(f)
@@ -76,7 +75,7 @@ class MissionManager():
                                 for task in scenario_dict["tasks_list"]}
             self._agents_list = {agent["agent_id"] :AgentInstance.from_dict(agent) 
                                 for agent in scenario_dict["agents_list"]}
-            self.logger.debug(f"Num tasks: {len(self._tasks_list)}, Num agents: {len(self._agents_list)}")
+            self.logger.info(f"Initial scenario : {initial_sceneario_path}, Num tasks: {len(self._tasks_list)}, Num agents: {len(self._agents_list)}")
             self.logger.debug(f"_tasks_list: {self._tasks_list}")
             self.logger.debug(f"_agents_list: {self._agents_list}")
 
@@ -122,12 +121,18 @@ class MissionManager():
         """ Function for processing outcomes updates """
         task_id = outcome_update.task_id
         self.logger.debug(f"Processing outcome update for task {task_id}")
-        self._tasks_list[task_id].add_outcome(outcome_update.outcome)
+
+        self._tasks_list[task_id].add_outcome(outcome_update.outcome)           # Adds outcome and changes task status accordingly
+
+        if self.all_tasks_finished():
+            self.finish_mission()
+
         self.logger.debug(f"Updated task info: {self._tasks_list[task_id]}")
 
     # Process task request
     def process_task_request(task_request : TaskRequest):
         pass # TODO
+
 
     # SECUNDARY FUNCTIONALITIES ------------
     # Comunication functions:
@@ -186,7 +191,25 @@ class MissionManager():
             return True
         else:
             return False
-  
+
+    # Global mission related:
+    # Finish mission
+    def finish_mission(self):
+        self.logger.info(f"Ending mission. : \n" \
+                         f"task list: \n{self._tasks_summary()}\n ------ \n" \
+                         f"agent list: \n{self._agents_summary()}")
+
+        self.shut_down_system()
+
+
+    def shut_down_system(self):
+        # Additional clean shut down when mission has finished
+        self.logger.info("Shutting down system")
+        
+    
+    def all_tasks_finished(self):
+        return all(task.task_runtime_state.task_status in (TaskStatus.FINISHED) for task in self._tasks_list.values())
+            
     # Task list changes:
     def create_task(self, description : TaskDescription, properties : TaskProperties):
         """ Create a new task """
@@ -240,3 +263,28 @@ class MissionManager():
             print(self._tasks_list)
         else: 
             print(self._tasks_list[task_id])
+
+    def _tasks_summary(self):
+        summary = ""
+
+        for task_id, task in self._tasks_list.items():
+            summary += (
+                f"Task {task_id}: "
+                f"   status={task.task_runtime_state.task_status.value}, "
+                f"   outcomes={[o.value for o in task.task_runtime_state.outcomes]}, "
+                f"   tries={task.task_runtime_state.current_try}\n"
+            )
+
+        return summary
+
+    def _agents_summary(self):
+        summary = ""
+
+        for agent_id, agent in self._agents_list.items():
+            summary += (
+                f"Agent {agent_id}: "
+                f"   status={agent.agent_runtime_state.agent_status.value}\n"
+            )
+
+        return summary
+    

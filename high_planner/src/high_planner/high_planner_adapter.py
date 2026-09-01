@@ -63,7 +63,7 @@ class HighPlannerAdapter():
 
         self._additional_adapting_info = {}  # Temporary information required to reverse the last adaptation
 
-        self.logger.info("High Planner Adapter instanced")
+        self.logger.debug("High Planner Adapter instanced")
 
     def import_adapter_cfg_json(self, file_name : str ,file_dir : str = ""):
         """ Open json file with configuration and save as correspondent clases
@@ -294,7 +294,7 @@ class HighPlannerAdapter():
         solver_agent_ids = self._additional_adapting_info.pop("solver_agent_ids")
 
         if agent_task_pairs is None or len(agent_task_pairs) == 0:
-            return None
+            return []
         
         assignment_list = []
         for pair in agent_task_pairs:

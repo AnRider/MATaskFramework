@@ -37,7 +37,7 @@ class HighPlannerNode(HighPlanner, Node):
     # Subcribe
     def receive_high_planner_call(self, call_msg : HighPlannerCallMsg):
         """ Receive a request to replan from Mission Manager via ros topic """
-        self.HP_adapter.logger.info("Planner call received, starting planning")
+        self.logger.info("Planner call received")
         self.HP_adapter.logger.debug(f"Info received : {call_msg}")
 
         # Transform ros message into usable dictionary:

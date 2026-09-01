@@ -78,7 +78,7 @@ class MissionManagerNode(MissionManager,Node):
     # Subcribe
     def receive_agent_update(self, update_msg : AgentUpdateMsg):
         """ Receive comunication from agent via ros topic """
-        self.logger.info("Received agent update")
+        self.logger.info(f"Received agent {update_msg.agent_id} update")
 
         update = AgentUpdate(agent_id=update_msg.agent_id, 
                              runtime_state=AgentRuntimeState.from_json(update_msg.runtime_state))
@@ -86,7 +86,7 @@ class MissionManagerNode(MissionManager,Node):
 
     def receive_outcome_update(self, outcome_msg : OutcomeUpdateMsg):
         """ Receive task creation / modification request via ros topic """
-        self.logger.info("Received outcome update")
+        self.logger.info(f"Received outcome {outcome_msg.outcome} for task {outcome_msg.task_id} from agent {outcome_msg.agent_id}")
         update_dict = dict(message_to_ordereddict(outcome_msg))
         outcome_update = OutcomeUpdate.from_dict(update_dict)
         self.process_outcome_update(outcome_update)
@@ -95,6 +95,11 @@ class MissionManagerNode(MissionManager,Node):
         """ Receive task creation / modification request via ros topic """
         self.logger.info("Received task request")
         pass
+
+    def shut_down_system(self):
+        #MissionManager.shut_down_system(self)
+        pass
+        #rclpy.shutdown()        # TODO. Destroy all as temporal shut down method
 
 
 def run_mission_manager_node(args=None):
