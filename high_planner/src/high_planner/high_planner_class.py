@@ -148,4 +148,4 @@ class HighPlanner():
                 f"Adapter '{adapter_name}' must inherit from HighPlannerAdapter"
             )
 
-        return adapter_class(**adapter_cfg)
+        return adapter_class(**adapter_cfg,logger=self.logger)

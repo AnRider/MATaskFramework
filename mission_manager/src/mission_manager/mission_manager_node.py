@@ -24,7 +24,9 @@ class MissionManagerNode(MissionManager,Node):
     def __init__(self, initial_sceneario_path : str = None,
                  MM_config : str = "MM_default.yaml"):
         Node.__init__(self, "mission_manager")
-        MissionManager.__init__(self, initial_sceneario_path, MM_config)
+        
+        self.logger = rclpy.logging.get_logger("Mission Manager")
+        MissionManager.__init__(self, initial_sceneario_path, MM_config, logger=self.logger)
 
         # Mission Manager publish in High Planner Call topic
         self.MM_publisher = self.create_publisher(

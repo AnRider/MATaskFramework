@@ -22,10 +22,17 @@ from interfaces.msg import (AgentAssignment as AgentAssignmentMsg,          # Cu
 
 class AgentPlanHandlerNode(AgentPlanHandler,Node):
     def __init__(self, description : AgentDescription, agent_id : int ):
-        
-        AgentPlanHandler.__init__(self, description, agent_id )
 
-        node_name = f"agent_plan_handler_{agent_id}"
+        # Decide agent id
+        if agent_id is None:
+            id = self.get_agent_id()    # TODO
+        else:
+            id = agent_id
+
+        self.logger = rclpy.logging.get_logger(f"Agent Plan Handler {id}")
+        AgentPlanHandler.__init__(self, description, agent_id = id, logger = self.logger)
+
+        node_name = f"agent_plan_handler_{id}"
         Node.__init__(self, node_name)
 
         # Publisher for the agent's state updates to the Mission Manager

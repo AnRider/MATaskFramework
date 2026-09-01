@@ -39,7 +39,7 @@ class greedy_distance_mrta(HighPlannerSolver):
         # TODO
 
         # Check if there is active tasks that need assignment 
-        if len(task_locations) == 0:
+        if task_locations.size == 0:
             return None
 
         # Step 1 Calculate discance between all compatible task:

@@ -126,7 +126,7 @@ class TaskInstance(JsonSerializable):
                 
             case TaskOutcome.FAILURE:
                 self.task_runtime_state._increase_current_try()
-                if self.task_runtime_state >= self.task_properties.max_tries: 
+                if self.task_runtime_state.current_try >= self.task_properties.max_tries: 
                     self.task_runtime_state.update_task_status(TaskStatus.FINISHED)
                 else:
                     self.task_runtime_state._increase_current_try()

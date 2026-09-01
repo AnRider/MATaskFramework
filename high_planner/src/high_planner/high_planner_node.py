@@ -16,9 +16,11 @@ from interfaces.msg import (HighPlannerCall as HighPlannerCallMsg,
 
 class HighPlannerNode(HighPlanner, Node):
     def __init__(self, HP_config_file):
-        HighPlanner.__init__(self, HP_config_file)
+        
         Node.__init__(self, "high_planner")
 
+        self.logger = rclpy.logging.get_logger("High Planner")
+        HighPlanner.__init__(self, HP_config_file, logger=self.logger)
         # Configure communications
         self.assigment_publisher = self.create_publisher( 
             msg_type=AgentAssignmentMsg,
