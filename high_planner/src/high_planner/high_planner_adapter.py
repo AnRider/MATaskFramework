@@ -263,9 +263,12 @@ class HighPlannerAdapter():
     def _create_compatibility_matrix(self, tasks_list : list[TaskInstance],
                                            agents_list : list[AgentInstance]
                                            )-> np.ndarray[bool] :
-        # TODO Also filter tasks and agents - create a separated adapter method ?
+        
+        # Filter finished tasks and unavailable agents
+        filtered_tasks = self._filter_finished_tasks(tasks_list)
+        filtered_agents = self._filter_unavaible_agents(agents_list)
 
-        (T,A) = self._specify_problem_dimensions(tasks_list , agents_list)
+        (T,A) = self._specify_problem_dimensions(filtered_tasks , filtered_agents)
 
         compatibility_matrix = np.zeros((T, A), dtype=bool) 
 
