@@ -2,6 +2,7 @@
 # standard libraries 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from argparse import ArgumentParser
 from rosidl_runtime_py.convert import message_to_ordereddict
 
@@ -23,6 +24,10 @@ class HighPlannerNode(HighPlanner, Node):
 
         HighPlanner.__init__(self, HP_config_file, get_logger=get_ros_logger)
         # Configure communications
+        qos = QoSProfile(depth=1,
+                        reliability=ReliabilityPolicy.RELIABLE,
+                        durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
         self.assigment_publisher = self.create_publisher( 
             msg_type=AgentAssignmentMsg,
             topic="agent_assignments",
@@ -32,7 +37,7 @@ class HighPlannerNode(HighPlanner, Node):
             msg_type=HighPlannerCallMsg, 
             topic='high_planner_call', 
             callback=self.receive_high_planner_call,
-            qos_profile=3)
+            qos_profile=qos)
 
     # Subcribe
     def receive_high_planner_call(self, call_msg : HighPlannerCallMsg):

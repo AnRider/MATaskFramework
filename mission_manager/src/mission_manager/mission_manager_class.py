@@ -66,6 +66,9 @@ class MissionManager():
         self._tasks_list : dict[ int : TaskInstance] = {}
         self._agents_list : dict[ int : AgentInstance] = {}
 
+        # Flag for initial High Planner Call
+        self._initial_call_pending : bool = True
+
         # Process Initial Scenario parameter
         if initial_sceneario_path:
             with open(initial_sceneario_path, "r") as f:
@@ -116,6 +119,12 @@ class MissionManager():
         # Check planning events last so info is already updated for calling High Planner
         self.check_plan_policy(agent_update, old_state)
 
+        # Call High Planner the first time an agent stablish communciation
+        if self._initial_call_pending:
+            self._initial_call_pending = False
+            self.logger.debug("Initial High Planner Call")
+            self.call_high_planner()
+            
     # Process outcome update
     def process_outcome_update(self, outcome_update : OutcomeUpdate):
         """ Function for processing outcomes updates """

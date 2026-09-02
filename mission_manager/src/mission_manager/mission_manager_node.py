@@ -3,6 +3,7 @@
 # standard libraries 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from rosidl_runtime_py.convert import message_to_ordereddict
 from argparse import ArgumentParser
 from std_msgs.msg import String
@@ -29,10 +30,14 @@ class MissionManagerNode(MissionManager,Node):
         MissionManager.__init__(self, initial_sceneario_path, MM_config, logger=self.logger)
 
         # Mission Manager publish in High Planner Call topic
+        qos = QoSProfile(depth=1,
+                reliability=ReliabilityPolicy.RELIABLE,
+                durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
         self.MM_publisher = self.create_publisher(
             msg_type=HighPlannerCallMsg, 
             topic='high_planner_call', 
-            qos_profile=3)
+            qos_profile=qos)
 
         # Subcription to agent update topic
         self.agent_update_subscription = self.create_subscription(

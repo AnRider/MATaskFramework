@@ -4,5 +4,8 @@ planning_policy:
     - event_name: "Idle_agent_event"
       to_agent_status_list:
         - "IDLE"
+      from_agent_status_list:
+        - "EXECUTING"
+        - "UNAVAILABLE"
       # Default 'from_agent_status_list' is 'from any previour status'
   
