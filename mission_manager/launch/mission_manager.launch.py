@@ -6,6 +6,7 @@ from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution 
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from launch.actions import Shutdown
 
 # internal modules
 
@@ -47,6 +48,7 @@ def generate_launch_description():
                 ros_arguments=[
                     '--log-level', 'INFO'
                 ],
+                on_exit=Shutdown()
             )  
 
 

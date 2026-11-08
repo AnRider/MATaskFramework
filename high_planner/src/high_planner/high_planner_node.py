@@ -89,6 +89,8 @@ def run_high_planner_node(args=None):
 
     try:
         rclpy.spin(node)
+    except KeyboardInterrupt:
+        print("Interrupted, shutting down...")
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()

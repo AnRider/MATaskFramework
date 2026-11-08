@@ -102,10 +102,8 @@ class MissionManagerNode(MissionManager,Node):
         pass
 
     def shut_down_system(self):
-        #MissionManager.shut_down_system(self)
-        pass
-        #rclpy.shutdown()        # TODO. Destroy all as temporal shut down method
-
+        self.logger.info("Closing down...")
+        rclpy.shutdown()                  
 
 def run_mission_manager_node(args=None):
     """Initialize and run the Mission Manager ROS2 node."""
@@ -127,4 +125,4 @@ def run_mission_manager_node(args=None):
         rclpy.spin(node)
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()

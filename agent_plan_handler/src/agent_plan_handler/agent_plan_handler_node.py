@@ -73,7 +73,6 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
     # Publish 
     def send_state_update(self, state_update : AgentUpdate):
         """ Send agent's runtime state to Mission Manager via ros topic """
-        print("Publishing state update")
         # Create and fill ros message
         state_up_msg = AgentUpdateMsg()
         state_up_msg.agent_id = state_update.agent_id
@@ -81,11 +80,10 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
 
         # Publish message created
         self.state_update_publisher.publish(state_up_msg)
-        print(f"Published state update: {state_up_msg}")
+        self.logger.debug(f"Published state update: {state_up_msg}")
     
     def send_task_outcome(self, outcome_update : OutcomeUpdate):
         """ Send task outcome to Mission Manager via ros topic """
-        print("Publishing outcome")
         # Create and fill ros message
         outcome_up_msg = OutcomeUpdateMsg()
         outcome_up_msg.task_id = outcome_update.task_id
@@ -94,7 +92,7 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
 
         # Publish message created
         self.outcome_update_publisher.publish(outcome_up_msg)
-        print(f"Published task outcome update: {outcome_up_msg}")
+        self.logger.debug(f"Published task outcome update: {outcome_up_msg}")
 
     # Subcribe
     def receive_assigments(self, agent_assignments_msg : AgentAssignmentMsg):
@@ -108,13 +106,6 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
         # Process structure internally
         self.process_agent_assignments(agent_assignments)
 
-    def destroy_node(self):
-        """ Cleanly shut down the Agent Plan Handler and its Behaviour Tree. """
-        # Stop the BehaviourTree
-        self.BT.shutdown()
-
-        # Destroy the ROS node
-        Node.destroy_node()
 
 def run_agent_plan_handler_node(args=None):
     """Initialize and run an Agent Plan Handler ROS2 node."""
@@ -136,6 +127,8 @@ def run_agent_plan_handler_node(args=None):
 
     try:
         rclpy.spin(node)
+    except KeyboardInterrupt:
+        print("Interrupted, shutting down...")
     finally:
-        node.destroy_node()
-        rclpy.shutdown()
+        node.BT.shutdown()
+        rclpy.try_shutdown()
