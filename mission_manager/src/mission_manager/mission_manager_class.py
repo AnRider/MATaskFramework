@@ -103,6 +103,7 @@ class MissionManager():
 
         old_state = deepcopy(self._agents_list[agent_id].agent_runtime_state)
         new_state = agent_update.runtime_state
+        task_state_list = [t.task_runtime_state for t in self._tasks_list.values()]
         
         current_task = agent_update.runtime_state.current_task
         # If a task is newly assigned, update that task state
@@ -117,7 +118,7 @@ class MissionManager():
         self.update_agent_state(agent_id, new_state)
 
         # Check planning events last so info is already updated for calling High Planner
-        self.check_plan_policy(agent_update, old_state)
+        self.check_plan_policy(agent_update, old_state, task_state_list)
 
         # Call High Planner the first time an agent stablish communciation
         if self._initial_call_pending:
@@ -168,10 +169,11 @@ class MissionManager():
 
     # Planning:
     def check_plan_policy(self,update : AgentUpdate, 
-                               old_agent_state : AgentRuntimeState):
+                               old_agent_state : AgentRuntimeState,
+                               task_state_list : list[TaskRuntimeState]):
         """ Checks the info received from agents and compare it to the 
         events that trigger replanning """
-        if self._planning_policy.check_planning_events(update, old_agent_state):
+        if self._planning_policy.check_planning_events(update, old_agent_state, task_state_list):
             self.call_high_planner()
         
 
