@@ -1,0 +1,190 @@
+# file: P3_basic_medium_t15_a6_3.yaml
+# seed: 752152
+# num_tasks: 15
+# num_agents: 6
+# area_side: 20.0
+# max_tries: 1
+# created: 2026-11-08T22:17:00
+
+tasks_list:
+- task_id: 1
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 8.254
+    - -6.152
+  task_properties:
+    max_tries: 1
+- task_id: 2
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -3.171
+    - 4.731
+  task_properties:
+    max_tries: 1
+- task_id: 3
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -9.547
+    - -3.252
+  task_properties:
+    max_tries: 1
+- task_id: 4
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -3.606
+    - 6.684
+  task_properties:
+    max_tries: 1
+- task_id: 5
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 3.009
+    - -6.06
+  task_properties:
+    max_tries: 1
+- task_id: 6
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -6.041
+    - 5.1
+  task_properties:
+    max_tries: 1
+- task_id: 7
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -7.463
+    - -4.981
+  task_properties:
+    max_tries: 1
+- task_id: 8
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 9.883
+    - 3.403
+  task_properties:
+    max_tries: 1
+- task_id: 9
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -9.225
+    - 0.317
+  task_properties:
+    max_tries: 1
+- task_id: 10
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -9.198
+    - 5.838
+  task_properties:
+    max_tries: 1
+- task_id: 11
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 4.074
+    - -5.014
+  task_properties:
+    max_tries: 1
+- task_id: 12
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -1.872
+    - 0.624
+  task_properties:
+    max_tries: 1
+- task_id: 13
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 2.738
+    - 8.395
+  task_properties:
+    max_tries: 1
+- task_id: 14
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 1.958
+    - 2.442
+  task_properties:
+    max_tries: 1
+- task_id: 15
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -6.375
+    - 9.347
+  task_properties:
+    max_tries: 1
+agents_list:
+- agent_id: 1
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 2
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 3
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 4
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 5
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 6
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic

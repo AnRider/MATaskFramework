@@ -60,7 +60,7 @@ class TaskProperties(JsonSerializable):
     """ Task propieties like execution constrains or parameters, 
     specific for each task instance regadless of the task model """
     #time_window : TimeWindow
-    deadline_time : float
+    deadline_time : float = None
     initial_time : float = 0.0
     max_tries : int = 1
 

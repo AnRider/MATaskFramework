@@ -1,0 +1,125 @@
+# file: P3_basic_small_t10_a3_2.yaml
+# seed: 752151
+# num_tasks: 10
+# num_agents: 3
+# area_side: 20.0
+# max_tries: 1
+# created: 2026-11-08T22:17:13
+
+tasks_list:
+- task_id: 1
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 1.947
+    - -6.276
+  task_properties:
+    max_tries: 1
+- task_id: 2
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 6.217
+    - 5.421
+  task_properties:
+    max_tries: 1
+- task_id: 3
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -2.948
+    - -7.643
+  task_properties:
+    max_tries: 1
+- task_id: 4
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -4.647
+    - -2.994
+  task_properties:
+    max_tries: 1
+- task_id: 5
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -5.978
+    - 7.91
+  task_properties:
+    max_tries: 1
+- task_id: 6
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -5.208
+    - -4.954
+  task_properties:
+    max_tries: 1
+- task_id: 7
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -4.542
+    - -6.379
+  task_properties:
+    max_tries: 1
+- task_id: 8
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 6.442
+    - -3.039
+  task_properties:
+    max_tries: 1
+- task_id: 9
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -8.059
+    - 1.672
+  task_properties:
+    max_tries: 1
+- task_id: 10
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 1.138
+    - -8.712
+  task_properties:
+    max_tries: 1
+agents_list:
+- agent_id: 1
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 2
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 3
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
