@@ -8,7 +8,7 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from argparse import ArgumentParser
 from std_msgs.msg import String
 
-from time import perf_counter
+from time import perf_counter_ns
 
 # internal modules
 from mission_manager.mission_manager_class import MissionManager
@@ -68,7 +68,8 @@ class MissionManagerNode(MissionManager,Node):
         self.logger.info("Calling High Planner")
 
         # Message creationg from current Mission Manager Information
-        start = perf_counter()
+        prep_start = perf_counter_ns()
+        self._num_replan =+ 1
 
         call_msg = HighPlannerCallMsg()
         call_msg.mission_propieties = self.mission_properties.to_json()
@@ -78,7 +79,8 @@ class MissionManagerNode(MissionManager,Node):
         # Pubish in High Planner call topic
         self.MM_publisher.publish(call_msg)
 
-        self.logger.debug(f"Time needed to create and publish call message (ms) : {(perf_counter() - start) * 1000}")
+        # Computational cost for sending call high planner message
+        self.logger.info(f"call_ms : {(perf_counter_ns() - prep_start) / 1e6}")
 
     # Subcribe
     def receive_agent_update(self, update_msg : AgentUpdateMsg):

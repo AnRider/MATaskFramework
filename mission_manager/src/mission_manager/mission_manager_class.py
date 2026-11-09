@@ -13,6 +13,7 @@ from pathlib import Path
 from datetime import datetime
 from sys import stdout
 import yaml
+from time import perf_counter_ns
 
 # internal modules
 from core.task_base import *
@@ -69,6 +70,12 @@ class MissionManager():
         # Flag for initial High Planner Call
         self._initial_call_pending : bool = True
 
+        # Metrics and computacional costs
+        self._mon_n = 0
+        self._replan_n = 0
+        self._mon_sum = 0
+        self._mon_max = 0
+
         # Process Initial Scenario parameter
         if initial_sceneario_path:
             with open(initial_sceneario_path, "r") as f:
@@ -92,12 +99,16 @@ class MissionManager():
             self._planning_policy = PlanningPolicy.from_dict(MM_config["planning_policy"])
             self.logger.debug(f"Using Planning Policy : {self._planning_policy}")
 
-        self.logger.info("Mission Manager instanced")
+        self.logger.info("MISSION_STARTING")
 
 
     # MAIN FUNCTIONALITIES ----------------
     def process_agent_update(self, agent_update : AgentUpdate):
-        """ Main function of process an update message from an agent """   
+        """ Main function of process an update message from an agent """  
+        # Monitoring computational time metrics:
+        start_mon = perf_counter_ns()
+        self._mon_n += 1
+
         agent_id = agent_update.agent_id
         self.logger.debug(f"Processing update from agent {agent_id}")
 
@@ -118,12 +129,21 @@ class MissionManager():
         self.update_agent_state(agent_id, new_state)
 
         # Check planning events last so info is already updated for calling High Planner
-        self.check_plan_policy(agent_update, old_state, task_state_list)
+        must_replan = self._planning_policy.check_planning_events(agent_update, old_state, task_state_list)
 
         # Call High Planner the first time an agent stablish communciation
         if self._initial_call_pending:
             self._initial_call_pending = False
-            self.logger.debug("Initial High Planner Call")
+            must_replan = True
+
+
+        mon_t = (perf_counter_ns() - start_mon) / 1e6
+        self._mon_sum += mon_t
+        self._mon_max = max(self._mon_max, mon_t)
+        
+        if must_replan:
+            self._replan_n += 1
+            self.logger.debug("High Planner Call")
             self.call_high_planner()
             
     # Process outcome update
@@ -167,8 +187,8 @@ class MissionManager():
             Comunications are implemented by derived clases """
         pass
 
-    # Planning:
-    def check_plan_policy(self,update : AgentUpdate, 
+    # Planning: (NO USED)
+    def check_plan_policy(self, update : AgentUpdate, 
                                old_agent_state : AgentRuntimeState,
                                task_state_list : list[TaskRuntimeState]):
         """ Checks the info received from agents and compare it to the 
@@ -206,10 +226,12 @@ class MissionManager():
     # Global mission related:
     # Finish mission
     def finish_mission(self):
-        self.logger.info(f"Ending mission. : \n" \
+        self.logger.info(f"MISSION_ENDING : \n" \
                          f"task list: \n{self._tasks_summary()}\n ------ \n" \
-                         f"agent list: \n{self._agents_summary()}")
-
+                         f"agent list: \n{self._agents_summary()}" \
+                         f"NUM_REPLAN : {self._replan_n} \n"\
+                         f"MONITOR_COST n={self._mon_n} mean_ms={self._mon_sum/self._mon_n:.5f} " \
+                         f"max_ms={self._mon_max:.5f} total_ms={self._mon_sum:.5f}")
         self.shut_down_system()
 
 

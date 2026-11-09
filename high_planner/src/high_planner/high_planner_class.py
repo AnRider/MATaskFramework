@@ -16,7 +16,7 @@ import importlib
 import logging
 from datetime import datetime
 from sys import stdout
-from time import perf_counter
+from time import perf_counter_ns
 
 # internal modules
 from core.communication_base import HighPlannerCall
@@ -88,23 +88,28 @@ class HighPlanner():
     # Main functions:
     def process_high_planner_call(self, hp_call : HighPlannerCall):
         self.logger.debug("Processing new planning call")
-        start = perf_counter()
+        replan_start = perf_counter_ns()
+
         # Adapt information received into solvers input format
         problem = self.HP_adapter.adapt_info2problem(hp_call)
         self.logger.debug(f"Problem adapted: {problem}")
+
+        adapt_in_finish = perf_counter_ns()
+        adapt_in_ms = (adapt_in_finish - replan_start) / 1e6
 
         # Plan task asignations using configured solver
         solution = self.solver.solve_task_allocation(**problem)
         self.logger.debug(f"Solution received: {solution}")
 
+        algo_finish = perf_counter_ns()
+        algo_ms = (algo_finish - adapt_in_finish ) / 1e6
+
         # Adapt solver output into systems assignment format
         solution_dict = self.HP_adapter.adapt_solution2assigment(solution,hp_call)
         assignments = solution_dict["assignments"]
 
-        finnish = perf_counter()
-
-        self.logger.info(f"Planning completed: assignments={len(assignments)}, duration={finnish - start} ms")
-        self.logger.debug(f"Assigments: {assignments}")
+        adap_out_finish = perf_counter_ns()
+        adap_out_ms = (adap_out_finish - algo_finish) / 1e6
 
         # Check if there is assigments:
         if len(assignments) == 0:
@@ -112,6 +117,17 @@ class HighPlanner():
         else:
             # Send assignments to agents 
             self.send_assigments(assignments)
+
+        send_finish = perf_counter_ns()
+        send_ms = (send_finish - adap_out_finish) / 1e6
+
+        total_ms = (send_finish - replan_start)/ 1e6
+        # Show metrics:
+
+        self.logger.info(f"REPLAN_COST : adapt_in_ms={adapt_in_ms:.5f} algo_ms={algo_ms:.5f} adapt_out_ms={adap_out_ms:.5f} send_ms={send_ms:.5f} " \
+                         f"total_ms={total_ms:.5f} overhead_ms={(total_ms - algo_ms):.5f}  n_assign={len(assignments)}")
+        #self.logger.info(f"Planning completed: assignments={len(assignments)}, duration={finnish - start} ms")
+        #self.logger.debug(f"Assigments: {assignments}")
 
     # Comunications:
     def receive_high_planner_call(self):

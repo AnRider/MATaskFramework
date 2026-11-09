@@ -24,7 +24,7 @@ class WaitAssignment(py_trees.behaviour.Behaviour):
         # Notify that the agent is idle only when there are no pending assignments.
         if len(self.aph.task_assignment_queue) == 0:
             self.aph.notify_state_update() 
-            self.aph.logger.info('Waiting for tasks assignments')
+            self.aph.logger.info('WAITING_TASKS')
 
     def update(self):
         # Wait until an assignment is received
@@ -68,6 +68,9 @@ class AcceptAssignment(py_trees.behaviour.Behaviour):
         agent_state.current_role = task_assigned.task_role
 
         self.aph.notify_state_update()
+
+        self.aph.logger.info(f"TASK_STARTED : agent_id={self.aph.agent_instance.agent_id} " \
+                             f"task_id={task_assigned.task_id}")
     
         return Status.SUCCESS
 

@@ -1,0 +1,154 @@
+"""Análisis de logs de ros2 launch: Gantt, costes de replanificación y monitorización.
+
+Uso:     python analyze_logs.py run1.log [run2.log ...] [--out results/]
+Captura: ros2 launch ... 2>&1 | tee ~/TFG/logs/run1.log
+"""
+import argparse, re
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+
+HEAD    = re.compile(r"\[INFO\] \[(\d+)\.(\d+)\] \[[^\]]+\]: (.*)")   # cabecera del logger
+PREFIX  = re.compile(r"^\[[\w-]+\] ")                                  # "[nodo-N] " de los print
+KV      = re.compile(r"(\w+)=(\S*)")                                   # \S* admite valores vacíos
+CALL_MS = re.compile(r"call_ms\s*:\s*([\d.]+)")
+REPLAN_PARTS = ["prep_ms", "adapt_in_ms", "algo_ms", "adapt_out_ms", "send_ms", "comm_ms"]
+
+
+def parse_log(path):
+    t_start = t_end = t_inst = t_first = None
+    open_, tasks, prep, costs, monitor, n_replans = {}, [], [], [], [], None
+
+    for line in open(path, errors="replace"):
+        m = HEAD.search(line)
+        if m:
+            t = int(m[1]) * 10**9 + int(m[2].ljust(9, "0")[:9])   # ns enteros
+            text = m[3].strip()
+            t_first = t_first or t
+        else:                                                      # líneas de print (sin timestamp)
+            t, text = None, PREFIX.sub("", line.strip())
+        if not text:
+            continue
+        name, kv = text.split(maxsplit=1)[0], dict(KV.findall(text))
+
+        if "Mission Manager instanced" in text and t:
+            t_inst = t
+        elif name == "MISSION_STARTING" and t:
+            t_start = t
+        elif name == "MISSION_ENDING" and t:
+            t_end = t
+        elif name == "TASK_STARTED":
+            open_[(int(kv["agent_id"]), int(kv["task_id"]))] = t
+        elif name == "TASK_FINISHED":
+            key = (int(kv["agent_id"]), int(kv["task_id"]))
+            if key in open_:
+                tasks.append(dict(task=key[1], agent=key[0], start=open_.pop(key),
+                                  end=t, outcome=kv["outcome"]))
+            else:
+                print(f"AVISO: TASK_FINISHED sin TASK_STARTED: {key}")
+        elif name == "call_ms":                                    # prep del MM
+            prep.append((t, float(CALL_MS.search(text)[1])))
+        elif name == "REPLAN_COST":                                # HP
+            costs.append((t, {k: float(v) for k, v in kv.items()}))
+        elif name == "MONITOR_COST":
+            monitor.append({k: float(v) for k, v in kv.items()})
+        elif name == "NUM_REPLAN":
+            n_replans = int(re.search(r"\d+", text)[0])
+
+    t0 = t_start or t_inst or t_first
+    rel = lambda t: (t - t0) / 1e9
+    makespan = rel(t_end)
+
+    # --- Tareas (Gantt) ---
+    tk = pd.DataFrame(tasks)
+    tk["start"], tk["end"] = tk.start.map(rel), tk.end.map(rel)
+    tk["dur"] = tk.end - tk.start
+
+    # --- Replanificaciones: se emparejan por orden call_ms (MM) <-> REPLAN_COST (HP) ---
+    if len(prep) != len(costs):
+        print(f"AVISO: {len(prep)} call_ms vs {len(costs)} REPLAN_COST (emparejado no fiable)")
+    n = min(len(prep), len(costs))
+    rp = pd.DataFrame([c for _, c in costs[:n]])
+    rp = rp.rename(columns={"total_ms": "hp_total_ms"}).drop(columns=["overhead_ms"], errors="ignore")
+    rp.insert(0, "id", range(1, n + 1))
+    rp["t_s"] = [rel(t) for t, _ in costs[:n]]
+    rp["prep_ms"] = [p for _, p in prep[:n]]
+    rp["t_decision_s"] = [rel(tp) - p / 1000 for (tp, p) in prep[:n]]
+    e2e_ms = pd.Series([(tc - tp) / 1e6 for (tc, _), (tp, _) in zip(costs[:n], prep[:n])])
+    rp["comm_ms"] = e2e_ms - rp.hp_total_ms          # transporte MM->HP + logging (aprox.)
+    rp["replan_total_ms"] = rp.prep_ms + rp.comm_ms + rp.hp_total_ms
+    rp["overhead_ms"] = rp.replan_total_ms - rp.algo_ms
+
+    mon = monitor[-1] if monitor else {}
+    return tk, rp, mon, makespan, (n_replans if n_replans is not None else n)
+
+
+def plot_gantt(tk, rp, out_png):
+    ags = sorted(tk.agent.unique())
+    top = max(ags) + 0.4                       # borde superior de las barras
+    fig, ax = plt.subplots(figsize=(10, 2.5 + 0.5 * len(ags)))
+    for r in tk.itertuples():
+        ax.broken_barh([(r.start, r.dur)], (r.agent - 0.4, 0.8), edgecolor="k",
+                       color="tab:green" if r.outcome == "SUCCESS" else "tab:red")
+        ax.text(r.start + r.dur / 2, r.agent, str(r.task), ha="center", va="center", color="w")
+    for i, r in enumerate(rp.itertuples()):    # alterna la altura para que no se pisen
+        y0 = top + (0.9 if i % 2 == 0 else 0.55)
+        ax.annotate("", xy=(r.t_decision_s, top), xytext=(r.t_decision_s, y0),
+                    arrowprops=dict(arrowstyle="-|>", color="black", lw=1.2))
+        ax.text(r.t_decision_s, y0 + 0.05, f"R{r.id}", ha="center", va="bottom", fontsize=8)
+    ax.set_ylim(min(ags) - 0.6, top + 1.4)
+    ax.set_yticks(ags)
+    ax.set_yticklabels([f"Agent {a}" for a in ags])
+    ax.set_xlabel("Tiempo (s)")
+    ax.grid(axis="x", alpha=.3)
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=200)
+    plt.close(fig)
+
+def plot_replan(rp, out_png):
+    fig, ax = plt.subplots(figsize=(8, 4))
+    rp.set_index("id")[REPLAN_PARTS].plot.bar(stacked=True, ax=ax)
+    ax.set_xlabel("Replanificación")
+    ax.set_ylabel("ms")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=200)
+    plt.close(fig)
+
+
+def compute_costs(tk, rp, mon, makespan, n_replans):
+    busy = tk.groupby("agent").dur.sum()
+    agents = pd.DataFrame({"tareas": tk.groupby("agent").size(),
+                           "ocupado_s": busy, "utilización": busy / makespan})
+    summary = {"makespan_s": makespan,
+               "n_tareas": len(tk),
+               "tasa_éxito": (tk.outcome == "SUCCESS").mean(),
+               "n_replans": n_replans,
+               "replan_total_mean_ms": rp.replan_total_ms.mean(),
+               "replan_total_max_ms": rp.replan_total_ms.max(),
+               "algo_mean_ms": rp.algo_ms.mean(),
+               "overhead_mean_ms": rp.overhead_ms.mean(),
+               "algo_%_del_total": rp.algo_ms.sum() / rp.replan_total_ms.sum() * 100,
+               **{f"monitor_{k}": v for k, v in mon.items()}}
+    return summary, agents
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("logs", nargs="+")
+    ap.add_argument("--out", default="results")
+    args = ap.parse_args()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    for log in args.logs:
+        name = Path(log).stem
+        tk, rp, mon, makespan, n_rep = parse_log(log)
+        plot_gantt(tk, rp, out / f"{name}_gantt.png")
+        plot_replan(rp, out / f"{name}_replan.png")
+        tk.to_csv(out / f"{name}_tasks.csv", index=False)
+        rp.to_csv(out / f"{name}_replans.csv", index=False)
+        summary, agents = compute_costs(tk, rp, mon, makespan, n_rep)
+        pd.Series(summary).to_csv(out / f"{name}_summary.csv")
+        print(f"\n=== {name} ===")
+        print(pd.Series(summary).round(3).to_string())
+        print(agents.round(3).to_string())

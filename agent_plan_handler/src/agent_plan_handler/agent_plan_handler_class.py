@@ -111,6 +111,9 @@ class AgentPlanHandler:
         if task_id is None:
             raise RuntimeError("Cannot finish task: no current task assigned")
 
+        self.logger.info(f"TASK_FINISHED : agent_id={self.agent_instance.agent_id} " \
+                             f"task_id={task_id} outcome={outcome.value}")
+
         # Return agent state to IDLE
         self.clear_current_task()
 
