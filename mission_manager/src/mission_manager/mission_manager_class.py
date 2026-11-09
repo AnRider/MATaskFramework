@@ -99,6 +99,17 @@ class MissionManager():
             self._planning_policy = PlanningPolicy.from_dict(MM_config["planning_policy"])
             self.logger.debug(f"Using Planning Policy : {self._planning_policy}")
 
+        # Flag indicating whether replanning is required
+        self._request_plan: bool = False
+        
+        # Periodic timer for checking replanning conditions.
+        # Groups events occurring within the same interval to avoid duplicate planner calls.
+        self.planning_timer = self.create_timer(
+            0.05,                       # Check interval 
+            self.planning_cycle,
+            clock=self.get_clock()     
+        )
+
         self.logger.info("MISSION_STARTING")
 
 
@@ -129,22 +140,21 @@ class MissionManager():
         self.update_agent_state(agent_id, new_state)
 
         # Check planning events last so info is already updated for calling High Planner
-        must_replan = self._planning_policy.check_planning_events(agent_update, old_state, task_state_list)
+        plan_event = self._planning_policy.check_planning_events(agent_update, old_state, task_state_list)
 
         # Call High Planner the first time an agent stablish communciation
         if self._initial_call_pending:
             self._initial_call_pending = False
-            must_replan = True
+            self._request_plan = True
 
+        # Only change if positive
+        if plan_event:
+            self._request_plan = True
 
         mon_t = (perf_counter_ns() - start_mon) / 1e6
         self._mon_sum += mon_t
         self._mon_max = max(self._mon_max, mon_t)
         
-        if must_replan:
-            self._replan_n += 1
-            self.logger.debug("High Planner Call")
-            self.call_high_planner()
             
     # Process outcome update
     def process_outcome_update(self, outcome_update : OutcomeUpdate):
@@ -195,8 +205,22 @@ class MissionManager():
         events that trigger replanning """
         if self._planning_policy.check_planning_events(update, old_agent_state, task_state_list):
             self.call_high_planner()
-        
 
+    # Periodically checks replanning conditions and triggers the High Planner when needed.
+    def planning_cycle(self):
+
+        if self._request_plan: 
+            self._request_plan = False 
+            self._replan_n += 1
+            self.logger.info("High Planner Call")
+
+            prep_start = perf_counter_ns()
+
+            self.call_high_planner()
+
+            # Computational cost for sending call high planner message
+            self.logger.info(f"call_ms : {(perf_counter_ns() - prep_start) / 1e6}")
+    
     # Agent runtime state update:
     def update_agent_state(self, agent_id : int, new_agent_state : AgentRuntimeState):
         """ Update an agent state during runtime """
