@@ -7,6 +7,9 @@ import argparse, re
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+
+COLORS = {"SUCCESS": "tab:green", "FAILURE": "tab:red", "UNFINISHED": "tab:gray"}
 
 HEAD    = re.compile(r"\[INFO\] \[(\d+)\.(\d+)\] \[[^\]]+\]: (.*)")   # cabecera del logger
 PREFIX  = re.compile(r"^\[[\w-]+\] ")                                  # "[nodo-N] " de los print
@@ -59,6 +62,11 @@ def parse_log(path):
     rel = lambda t: (t - t0) / 1e9
     makespan = rel(t_end)
 
+    # Tareas iniciadas que no terminaron antes del fin de la misión
+    for (agent, task), ts in open_.items():
+        tasks.append(dict(task=task, agent=agent, start=ts, end=t_end, outcome="UNFINISHED"))
+        print(f"AVISO: tarea {task} (agente {agent}) sin TASK_FINISHED, se dibuja hasta el fin de la misión")
+
     # --- Tareas (Gantt) ---
     tk = pd.DataFrame(tasks)
     tk["start"], tk["end"] = tk.start.map(rel), tk.end.map(rel)
@@ -87,11 +95,13 @@ def plot_gantt(tk, rp, out_png):
     ags = sorted(tk.agent.unique())
     top = max(ags) + 0.4                       # borde superior de las barras
     fig, ax = plt.subplots(figsize=(10, 2.5 + 0.5 * len(ags)))
-    for r in tk.itertuples():
+    for r in tk.itertuples():                      # barras de duracion tarea
         ax.broken_barh([(r.start, r.dur)], (r.agent - 0.4, 0.8), edgecolor="k",
-                       color="tab:green" if r.outcome == "SUCCESS" else "tab:red")
-        ax.text(r.start + r.dur / 2, r.agent, str(r.task), ha="center", va="center", color="w")
-    for i, r in enumerate(rp.itertuples()):    # alterna la altura para que no se pisen
+                       color=COLORS.get(r.outcome, "tab:gray"))
+        ax.text(r.start + r.dur / 2, r.agent, f"T{r.task}", ha="center", va="center",
+                color="white", fontsize=9, fontweight="bold")
+
+    for i, r in enumerate(rp.itertuples()):        # flechas de evento de replanificacion
         y0 = top + (0.9 if i % 2 == 0 else 0.55)
         ax.annotate("", xy=(r.t_decision_s, top), xytext=(r.t_decision_s, y0),
                     arrowprops=dict(arrowstyle="-|>", color="black", lw=1.2))
@@ -101,6 +111,9 @@ def plot_gantt(tk, rp, out_png):
     ax.set_yticklabels([f"Agent {a}" for a in ags])
     ax.set_xlabel("Tiempo (s)")
     ax.grid(axis="x", alpha=.3)
+    present = [o for o in COLORS if o in set(tk.outcome)]
+    ax.legend(handles=[Patch(facecolor=COLORS[o], edgecolor="k", label=o.capitalize()) for o in present],
+              loc="lower right", fontsize=8)
     fig.tight_layout()
     fig.savefig(out_png, dpi=200)
     plt.close(fig)
@@ -108,6 +121,9 @@ def plot_gantt(tk, rp, out_png):
 def plot_replan(rp, out_png):
     fig, ax = plt.subplots(figsize=(8, 4))
     rp.set_index("id")[REPLAN_PARTS].plot.bar(stacked=True, ax=ax)
+    tops = rp[REPLAN_PARTS].sum(axis=1)
+    for x, (top, n) in enumerate(zip(tops, rp.n_assign.astype(int))):
+        ax.text(x, top, f"n={n}", ha="center", va="bottom", fontsize=8)
     ax.set_xlabel("Replanificación")
     ax.set_ylabel("ms")
     fig.tight_layout()
@@ -116,11 +132,13 @@ def plot_replan(rp, out_png):
 
 
 def compute_costs(tk, rp, mon, makespan, n_replans):
+    done = tk[tk.outcome != "UNFINISHED"]
     busy = tk.groupby("agent").dur.sum()
     agents = pd.DataFrame({"tareas": tk.groupby("agent").size(),
                            "ocupado_s": busy, "utilización": busy / makespan})
     summary = {"makespan_s": makespan,
                "n_tareas": len(tk),
+               "n_sin_terminar": int((tk.outcome == "UNFINISHED").sum()),
                "tasa_éxito": (tk.outcome == "SUCCESS").mean(),
                "n_replans": n_replans,
                "replan_total_mean_ms": rp.replan_total_ms.mean(),
@@ -130,7 +148,6 @@ def compute_costs(tk, rp, mon, makespan, n_replans):
                "algo_%_del_total": rp.algo_ms.sum() / rp.replan_total_ms.sum() * 100,
                **{f"monitor_{k}": v for k, v in mon.items()}}
     return summary, agents
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
