@@ -23,6 +23,7 @@ class WaitAssignment(py_trees.behaviour.Behaviour):
     def initialise(self):
         # Notify that the agent is idle only when there are no pending assignments.
         if len(self.aph.task_assignment_queue) == 0:
+            self.aph.agent_instance.update_agent_status(AgentStatus.IDLE)
             self.aph.notify_state_update() 
             self.aph.logger.info('WAITING_TASKS')
 

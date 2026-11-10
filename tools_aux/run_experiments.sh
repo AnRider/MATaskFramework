@@ -2,6 +2,16 @@
 # Uso: ./run_experiments.sh <carpeta_escenarios> [timeout_s]
 # Requiere el entorno cargado (source /opt/ros/jazzy/setup.bash && source install/setup.bash).
 
+DEBUG=0
+args=()
+for a in "$@"; do
+    case "$a" in
+        --debug) DEBUG=1 ;;
+        *)       args+=("$a") ;;
+    esac
+done
+set -- "${args[@]}"
+
 SCEN_DIR=$(realpath "${1:?Uso: $0 <carpeta_escenarios> [timeout_s]}")
 TIMEOUT=${2:-300}                        # timeout por escenario (s)
 
@@ -20,6 +30,10 @@ source /opt/ros/jazzy/setup.bash
 source "$WS_DIR/install/setup.bash" || { echo "Falta compilar: $WS_DIR/install"; exit 1; }
 
 STAMP=$(date +%Y%m%d_%H%M%S)             # mismo sello para toda la tanda
+
+ABORT=0
+trap 'ABORT=1; echo; echo ">>> Interrumpido: cerrando el experimento actual..."; pkill -INT -f "ros2 launch"' INT TERM
+
 mkdir -p "$LOG_DIR" "$RES_DIR"
 
 shopt -s nullglob
@@ -30,19 +44,22 @@ mkdir -p "$LOG_DIR" "$RES_DIR/$GROUP"
 
 # --- 1. Ejecutar cada escenario ---
 for scen in "${scenarios[@]}"; do
-    name="$(basename "$scen" .yaml)_$STAMP"
-    log="$LOG_DIR/$name.log"
+    [ "$ABORT" -eq 1 ] && break
+    name="${STAMP}_$(basename "$scen" .yaml)"
+    log="$LOG_DIR/$name.log"                 # <- debe estar ANTES del pipeline
     echo ">>> [$name] ejecutando..."
 
     PYTHONUNBUFFERED=1 timeout -s INT "$TIMEOUT" \
         ros2 launch "$PKG" "$LAUNCH" "$SCEN_ARG:=$scen" 2>&1 \
-        | sed -u 's/\x1b\[[0-9;]*m//g' > "$log"
+        | sed -u 's/\x1b\[[0-9;]*m//g' \
+        | { if [ "$DEBUG" -eq 1 ]; then tee "$log"; else cat > "$log"; fi; }
+    status=${PIPESTATUS[0]}
     [ "${PIPESTATUS[0]}" -eq 124 ] && echo "    AVISO: [$name] agotó el timeout de ${TIMEOUT}s"
     sleep 2                              # deja que DDS libere los nodos
 done
 
 # --- 2. Analizar los logs de esta tanda (los que llevan el sello) ---
-logs=("$LOG_DIR"/*_"$STAMP".log)
+logs=("$LOG_DIR"/"${STAMP}"_*.log)
 echo ">>> Analizando ${#logs[@]} logs..."
 for log in "${logs[@]}"; do
     python "$ANALYZER" "$log" --out "$RES_DIR/$GROUP" \

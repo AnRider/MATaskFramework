@@ -19,7 +19,7 @@ class AgentStatus(str,Enum):
 @dataclass
 class AgentRuntimeState(JsonSerializable):
     """ Describes agent state during runtime or execution"""
-    agent_status : AgentStatus = AgentStatus.IDLE
+    agent_status : AgentStatus = AgentStatus.UNAVAILABLE
     current_task : int | None = None
     current_role : str | None = None
     current_location : list = field(default_factory=lambda: [0.0, 0.0])
