@@ -11,11 +11,13 @@ from std_msgs.msg import String
 # internal modules
 from mission_manager.mission_manager_class import MissionManager
 from core.agent_base import AgentRuntimeState
-from core.communication_base import HighPlannerCall, AgentUpdate, OutcomeUpdate     # Internal data structures
+from core.communication_base import (HighPlannerCall, AgentUpdate, OutcomeUpdate,
+                                      AgentAssignments, TaskAssignment  )   # Internal data structures
 from interfaces.msg import (                    # Custom ROS messages
     HighPlannerCall as HighPlannerCallMsg,
     AgentUpdate as AgentUpdateMsg, 
-    OutcomeUpdate as OutcomeUpdateMsg)
+    OutcomeUpdate as OutcomeUpdateMsg,
+    AgentAssignment as AgentAssignmentMsg)
 
 class MissionManagerNode(MissionManager,Node):
     """ ROS2 interface for Mission Manager """
@@ -42,14 +44,21 @@ class MissionManagerNode(MissionManager,Node):
             msg_type=AgentUpdateMsg,
             topic="agents_state_update",
             callback=self.receive_agent_update,
-            qos_profile=10)
+            qos_profile=100)
 
         # Subcription to outcome update topic
         self.outcome_update_subscription = self.create_subscription(
             msg_type=OutcomeUpdateMsg,
             topic="task_outcome_update",
             callback=self.receive_outcome_update,
-            qos_profile=10)
+            qos_profile=50)
+
+        # Subcription to task creation/modification requests topic
+        self.agent_assigment_subscription = self.create_subscription(
+            msg_type=AgentAssignmentMsg,
+            topic="agent_assignments",
+            callback=self.receive_agent_assignments,
+            qos_profile=50)
 
         # Subcription to task creation/modification requests topic
         # TODO Task requests        
@@ -93,6 +102,17 @@ class MissionManagerNode(MissionManager,Node):
         """ Receive task creation / modification request via ros topic """
         self.logger.info("Received task request")
         pass
+
+    def receive_agent_assignments(self, assigment_msg : AgentAssignmentMsg):
+
+        self.logger.debug(f"Received assigment for agent {assigment_msg.agent_id}")
+        
+        agent_assignments = AgentAssignments(agent_id=assigment_msg.agent_id)
+        assignments =  [TaskAssignment.from_json(assignment) for assignment 
+                        in assigment_msg.assignment_queue]
+        agent_assignments.assignment_queue = assignments
+
+        self.process_agent_assignments(agent_assignments)
 
     def shut_down_system(self):
         self.logger.info("Closing down...")

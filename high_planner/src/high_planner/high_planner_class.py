@@ -108,6 +108,8 @@ class HighPlanner():
         solution_dict = self.HP_adapter.adapt_solution2assigment(solution,hp_call)
         assignments = solution_dict["assignments"]
 
+        self.logger.info(f"Assigment sended: {assignments}")
+
         adap_out_finish = perf_counter_ns()
         adap_out_ms = (adap_out_finish - algo_finish) / 1e6
 

@@ -11,6 +11,7 @@ from core.common.json_serializable import JsonSerializable
 # ENUM DATA CLASSES
 class TaskStatus(str,Enum):
     PENDING  = "PENDING"
+    RESERVED = "RESERVED"
     ASSIGNED = "ASSIGNED"
     FINISHED = "FINISHED"
 

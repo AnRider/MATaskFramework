@@ -67,8 +67,15 @@ class MissionManager():
         self._tasks_list : dict[ int : TaskInstance] = {}
         self._agents_list : dict[ int : AgentInstance] = {}
 
-        # Flag for initial High Planner Call
-        self._initial_call_pending : bool = True
+        # In-flight replanning control :
+        # The HP is called only when the planning policy detects a replanning event
+        self._replan_in_flight = False      # True from request sent until HP response processed (prevents simultaneous replanning)
+        self._replan_pending = False        # True if an event arrived during planning period or while a replan was in flight (groups events received close together into a single call)
+        
+        # TODO Timeouts for RESERVED
+        # if HP never answered -
+        # Agent never confirmed is EXCECUTING
+
 
         # Metrics and computacional costs
         self._mon_n = 0
@@ -99,8 +106,6 @@ class MissionManager():
             self._planning_policy = PlanningPolicy.from_dict(MM_config["planning_policy"])
             self.logger.debug(f"Using Planning Policy : {self._planning_policy}")
 
-        # Flag indicating whether replanning is required
-        self._request_plan: bool = False
         
         # Periodic timer for checking replanning conditions.
         # Groups events occurring within the same interval to avoid duplicate planner calls.
@@ -142,14 +147,9 @@ class MissionManager():
         # Check planning events last so info is already updated for calling High Planner
         plan_event = self._planning_policy.check_planning_events(agent_update, old_state, task_state_list)
 
-        # Call High Planner the first time an agent stablish communciation
-        if self._initial_call_pending:
-            self._initial_call_pending = False
-            self._request_plan = True
-
         # Only change if positive
         if plan_event:
-            self._request_plan = True
+            self._replan_pending = True
 
         mon_t = (perf_counter_ns() - start_mon) / 1e6
         self._mon_sum += mon_t
@@ -172,6 +172,17 @@ class MissionManager():
     # Process task request
     def process_task_request(task_request : TaskRequest):
         pass # TODO
+
+    def process_agent_assignments(self, agent_assignments : AgentAssignments):
+        """ Process agent assigment message and mark task and agent as reserved as unable to assign in next plan."""
+        self.logger.info(f"Reserving task and agent assigned:")
+
+        agent = self._agents_list[agent_assignments.agent_id]
+        agent.agent_runtime_state.agent_status = AgentStatus.RESERVED
+
+        for task in agent_assignments.assignment_queue:
+            self._tasks_list[task.task_id].task_runtime_state.task_status = TaskStatus("RESERVED")
+        self.logger.info(f"Final lists: \n{self._tasks_summary()} \n{self._agents_summary()}")
 
 
     # SECUNDARY FUNCTIONALITIES ------------
@@ -197,6 +208,11 @@ class MissionManager():
             Comunications are implemented by derived clases """
         pass
 
+    def receive_agent_assignments(self):
+        """ Receive assigment sent from High Planner.
+            Comunications are implemented by derived clases """
+        pass
+
     # Planning: (NO USED)
     def check_plan_policy(self, update : AgentUpdate, 
                                old_agent_state : AgentRuntimeState,
@@ -209,8 +225,8 @@ class MissionManager():
     # Periodically checks replanning conditions and triggers the High Planner when needed.
     def planning_cycle(self):
 
-        if self._request_plan: 
-            self._request_plan = False 
+        if self._replan_pending: 
+            self._replan_pending = False 
             self._replan_n += 1
             self.logger.info("High Planner Call")
 

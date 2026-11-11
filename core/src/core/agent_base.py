@@ -11,6 +11,7 @@ from core.common.json_serializable import JsonSerializable
 # ENUM DATA CLASSES
 class AgentStatus(str,Enum):
     IDLE = "IDLE"
+    RESERVED = "RESERVED"
     EXECUTING = "EXECUTING"
     UNAVAILABLE = "UNAVAILABLE"
     FINISHED = "FINISHED"
