@@ -1,7 +1,36 @@
 # IMPORTS
+# Avoid circular imports by importing AgentPlanHandler only during type checking
+from __future__ import annotations
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from agent_plan_handler.agent_plan_handler_class import AgentPlanHandler
+
 # standard libraries 
 import py_trees
 import random
+
+
+
+class SimMovement(py_trees.behaviour.Behaviour):
+
+    def __init__(self, agent_plan_handler):
+        super().__init__("SimMovement")
+        self.aph : AgentPlanHandler = agent_plan_handler
+
+    def update(self):
+        task_loc = self.aph.current_task_assigned.task_description.location
+
+        # TODO: add duration to movement, right now is instantaneous
+
+        # Update agent position
+        self.aph.agent_instance.agent_runtime_state.current_location = task_loc
+        print(f"Agent {self.aph.agent_instance.agent_id} going to task {self.aph.current_task_assigned.task_id}"\
+                        f" in location {task_loc}")
+
+        # Send update to MM
+        self.aph.notify_state_update()
+
+        return py_trees.common.Status.SUCCESS
 
 class SimFixedDuration(py_trees.behaviour.Behaviour):
 
