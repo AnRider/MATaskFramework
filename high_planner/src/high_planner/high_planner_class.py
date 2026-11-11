@@ -59,6 +59,9 @@ class HighPlanner():
 
         self.logger.debug("Creating High Planner instance")
 
+        # Id for plan and plan count:
+        self._plan_n = 0
+
         # Open High Planner configuration
         # Includes which solver and adapter to use and 
         cfg_path = HP_CONFIG_PATH / HP_config_file
@@ -117,8 +120,9 @@ class HighPlanner():
         if len(assignments) == 0:
             self.logger.warning("No assignments returned from solver.")
         else:
+            self._plan_n += 1
             # Send assignments to agents 
-            self.send_assigments(assignments)
+            self.send_assigments(assignments, self._plan_n)
 
         send_finish = perf_counter_ns()
         send_ms = (send_finish - adap_out_finish) / 1e6

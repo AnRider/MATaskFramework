@@ -13,7 +13,8 @@ from core.agent_base import AgentInstance
 from core.task_base import TaskInstance
 from core.communication_base import HighPlannerCall, AgentAssignments
 from interfaces.msg import (HighPlannerCall as HighPlannerCallMsg,
-                            AgentAssignment as AgentAssignmentMsg)
+                            AgentAssignment as AgentAssignmentMsg,
+                            AssignmentPlan as AssignmentPlanMsg)
 
 class HighPlannerNode(HighPlanner, Node):
     def __init__(self, HP_config_file):
@@ -28,10 +29,10 @@ class HighPlannerNode(HighPlanner, Node):
                         reliability=ReliabilityPolicy.RELIABLE,
                         durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
-        self.assigment_publisher = self.create_publisher( 
-            msg_type=AgentAssignmentMsg,
+        self.assignment_publisher = self.create_publisher( 
+            msg_type=AssignmentPlanMsg,
             topic="agent_assignments",
-            qos_profile=15)
+            qos_profile=1)
 
         self.HP_call_subcription = self.create_subscription(
             msg_type=HighPlannerCallMsg, 
@@ -56,22 +57,26 @@ class HighPlannerNode(HighPlanner, Node):
         self.process_high_planner_call(call)
 
     # Publish 
-    def send_assigments(self, assigment_list : list[AgentAssignments]):
+    def send_assigments(self, assigment_list : list[AgentAssignments], plan_id: int):
         """ Send tasks assigments to agents via ros topic.
         There is a common topic but a separate message for each agent. """
+        plan_msg = AssignmentPlanMsg()
+        plan_msg.plan_id = plan_id
+
+        agent_msgs = []
         # Process and publish a message for agent
-        for agent_assigment in assigment_list:
+        for agent_assignment in assigment_list:
             # Create and fill new message, serializing only when necessary.
-            assigment_msg = AgentAssignmentMsg()
+            agent_msg = AgentAssignmentMsg()
+            agent_msg.agent_id = agent_assignment.agent_id
+            agent_msg.assignment_queue = [t.to_json() for t in agent_assignment.assignment_queue]
+            agent_msgs.append(agent_msg)
 
-            assigment_msg.agent_id = agent_assigment.agent_id                       # Directly int
-            assigment_msg.assignment_queue = [task_assignment.to_json()             # Serialize objects in list
-                                              for task_assignment 
-                                              in agent_assigment.assignment_queue]
+        plan_msg.plan = agent_msgs
 
-            # Publish message
-            self.logger.debug(f"Sending this assigment {assigment_msg}")
-            self.assigment_publisher.publish(assigment_msg)
+        # Publish plan message with all assignments
+        self.logger.info(f"Sending plan {plan_id}: {plan_msg}")
+        self.assignment_publisher.publish(plan_msg)
 
 def run_high_planner_node(args=None):
     """Initialize and run the High Planner ROS2 node."""

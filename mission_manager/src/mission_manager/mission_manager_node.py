@@ -17,7 +17,8 @@ from interfaces.msg import (                    # Custom ROS messages
     HighPlannerCall as HighPlannerCallMsg,
     AgentUpdate as AgentUpdateMsg, 
     OutcomeUpdate as OutcomeUpdateMsg,
-    AgentAssignment as AgentAssignmentMsg)
+    AgentAssignment as AgentAssignmentMsg,
+    AssignmentPlan as AssignmentPlanMsg)
 
 class MissionManagerNode(MissionManager,Node):
     """ ROS2 interface for Mission Manager """
@@ -55,10 +56,10 @@ class MissionManagerNode(MissionManager,Node):
 
         # Subcription to task creation/modification requests topic
         self.agent_assigment_subscription = self.create_subscription(
-            msg_type=AgentAssignmentMsg,
+            msg_type=AssignmentPlanMsg,
             topic="agent_assignments",
-            callback=self.receive_agent_assignments,
-            qos_profile=50)
+            callback=self.receive_assignment_plan,
+            qos_profile=1)
 
         # Subcription to task creation/modification requests topic
         # TODO Task requests        
@@ -103,16 +104,20 @@ class MissionManagerNode(MissionManager,Node):
         self.logger.info("Received task request")
         pass
 
-    def receive_agent_assignments(self, assigment_msg : AgentAssignmentMsg):
+    def receive_assignment_plan(self, plan_msg: AssignmentPlanMsg):
+        """ Receive the full plan from High Planner and deserialize all entries. """
+        self.logger.debug(f"Received plan {plan_msg.plan_id} with {len(plan_msg.plan)} assignments")
 
-        self.logger.debug(f"Received assigment for agent {assigment_msg.agent_id}")
-        
-        agent_assignments = AgentAssignments(agent_id=assigment_msg.agent_id)
-        assignments =  [TaskAssignment.from_json(assignment) for assignment 
-                        in assigment_msg.assignment_queue]
-        agent_assignments.assignment_queue = assignments
+        plan = []
+        for agent_msg in plan_msg.plan:
+            agent_assignments = AgentAssignments(agent_id=agent_msg.agent_id)
+            agent_assignments.assignment_queue = [
+                TaskAssignment.from_json(a) for a in agent_msg.assignment_queue
+            ]
+            plan.append(agent_assignments)
 
-        self.process_agent_assignments(agent_assignments)
+        # Process structure internally (no ROS dependency)
+        self.process_assignment_plan(plan_msg.plan_id, plan)
 
     def shut_down_system(self):
         self.logger.info("Closing down...")

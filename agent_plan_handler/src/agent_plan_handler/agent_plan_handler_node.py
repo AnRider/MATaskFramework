@@ -16,6 +16,7 @@ from core.communication_base import (AgentUpdate,                           # In
                                      AgentAssignments, 
                                      TaskAssignment)     
 from interfaces.msg import (AgentAssignment as AgentAssignmentMsg,          # Custom ROS messages
+                            AssignmentPlan as AssignmentPlanMsg,
                             AgentUpdate as AgentUpdateMsg, 
                             OutcomeUpdate as OutcomeUpdateMsg,
                             )
@@ -49,10 +50,10 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
 
         # Subcription to agent assignments topic published by High Planner
         self.agent_update_subscription = self.create_subscription(
-            msg_type=AgentAssignmentMsg,
+            msg_type=AssignmentPlanMsg,
             topic="agent_assignments",
-            callback=self.receive_assigments,
-            qos_profile=50)
+            callback=self.receive_assignments,
+            qos_profile=1)
 
         # Start the Behaviour Tree with automatic periodic ROS ticking
         self.BT.setup(node = self)
@@ -94,18 +95,21 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
         self.outcome_update_publisher.publish(outcome_up_msg)
         self.logger.debug(f"Published task outcome update: {outcome_up_msg}")
 
-    # Subcribe
-    def receive_assigments(self, agent_assignments_msg : AgentAssignmentMsg):
-        """ Receive Agent assigments from High Planner via ros topic  """
-        # Create and fill data structure from ros message data
-        agent_assignments = AgentAssignments(agent_id=agent_assignments_msg.agent_id)
-        assignments =  [TaskAssignment.from_json(assignment) for assignment 
-                        in agent_assignments_msg.assignment_queue]
-        agent_assignments.assignment_queue = assignments
-
-        # Process structure internally
-        self.process_agent_assignments(agent_assignments)
-
+    # Subscribe
+    def receive_assignments(self, plan_msg: AssignmentPlanMsg):
+        """ Receive the full plan; only deserialize this agent's own entry. """
+        # Check if the received plan contains an assignment for this agent
+        for agent_msg in plan_msg.plan:
+            if agent_msg.agent_id == self.agent_instance.agent_id:
+                # If found, deserialize the message and build the internal structure
+                agent_assignments = AgentAssignments(agent_id=agent_msg.agent_id)
+                agent_assignments.assignment_queue = [
+                    TaskAssignment.from_json(a) for a in agent_msg.assignment_queue
+                ]
+                # Process structure internally
+                self.process_agent_assignments(agent_assignments)
+                
+                break  # One entry per agent in a plan                          
 
 def run_agent_plan_handler_node(args=None):
     """Initialize and run an Agent Plan Handler ROS2 node."""

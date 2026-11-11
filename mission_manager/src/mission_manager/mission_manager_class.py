@@ -69,7 +69,7 @@ class MissionManager():
 
         # In-flight replanning control :
         # The HP is called only when the planning policy detects a replanning event
-        self._replan_in_flight = False      # True from request sent until HP response processed (prevents simultaneous replanning)
+        self._planning_in_flight = False      # True from request sent until HP response processed (prevents simultaneous replanning)
         self._replan_pending = False        # True if an event arrived during planning period or while a replan was in flight (groups events received close together into a single call)
         
         # TODO Timeouts for RESERVED
@@ -132,7 +132,6 @@ class MissionManager():
         new_state = agent_update.runtime_state
         task_state_list = [t.task_runtime_state for t in self._tasks_list.values()]
         
-        current_task = agent_update.runtime_state.current_task
         # If a task is newly assigned, update that task state
         if self.check_new_assigment(old_state, new_state):
             task_assigned = new_state.current_task
@@ -173,17 +172,28 @@ class MissionManager():
     def process_task_request(task_request : TaskRequest):
         pass # TODO
 
-    def process_agent_assignments(self, agent_assignments : AgentAssignments):
-        """ Process agent assigment message and mark task and agent as reserved as unable to assign in next plan."""
-        self.logger.info(f"Reserving task and agent assigned:")
+    def process_assignment_plan(self, plan_id: int, plan: list[AgentAssignments]):
+        """ Commit the plan : mark its tasks and agents as reserved
+        (unable to be assigned in the next plan) and mark the planning as finished. """
+        self.logger.info(f"Reserving tasks and agents of plan {plan_id}")
 
-        agent = self._agents_list[agent_assignments.agent_id]
-        agent.agent_runtime_state.agent_status = AgentStatus.RESERVED
+        for agent_assignments in plan:
+            agent = self._agents_list[agent_assignments.agent_id]
+            agent.agent_runtime_state.agent_status = AgentStatus.RESERVED
 
-        for task in agent_assignments.assignment_queue:
-            self._tasks_list[task.task_id].task_runtime_state.task_status = TaskStatus("RESERVED")
+            for task_assignment in agent_assignments.assignment_queue:
+                task = self._tasks_list[task_assignment.task_id]
+
+                if task.task_runtime_state.task_status != TaskStatus.PENDING:
+                    self.logger.error(
+                        f"INVARIANT VIOLATION: task {task_assignment.task_id} assigned while "
+                        f"{task.task_runtime_state.task_status}")
+                    
+                task.task_runtime_state.task_status = TaskStatus.RESERVED
+        
+        # Release the planning lock: allows a new replanning now that the plan is committed
+        self._planning_in_flight = False
         self.logger.info(f"Final lists: \n{self._tasks_summary()} \n{self._agents_summary()}")
-
 
     # SECUNDARY FUNCTIONALITIES ------------
     # Comunication functions:
@@ -222,20 +232,26 @@ class MissionManager():
         if self._planning_policy.check_planning_events(update, old_agent_state, task_state_list):
             self.call_high_planner()
 
-    # Periodically checks replanning conditions and triggers the High Planner when needed.
     def planning_cycle(self):
+        """ Periodic check: launches a replanning if one is pending and the planner is free. """
+        if not self._replan_pending:
+            return
 
-        if self._replan_pending: 
-            self._replan_pending = False 
-            self._replan_n += 1
-            self.logger.info("High Planner Call")
+        # Planner busy: keep the pending flag, it will be retried in the next cycle
+        if self._planning_in_flight:
+            return
 
-            prep_start = perf_counter_ns()
+        self._replan_pending = False
+        self._planning_in_flight = True      # Yhis falg is released when the plan is received and committed
+        self._replan_n += 1
+        self.logger.info(f"High Planner Call (replan {self._replan_n})")
 
-            self.call_high_planner()
+        prep_start = perf_counter_ns()
 
-            # Computational cost for sending call high planner message
-            self.logger.info(f"call_ms : {(perf_counter_ns() - prep_start) / 1e6}")
+        self.call_high_planner()
+
+        # Computational cost of sending the high planner call message
+        self.logger.info(f"call_ms : {(perf_counter_ns() - prep_start) / 1e6}")
     
     # Agent runtime state update:
     def update_agent_state(self, agent_id : int, new_agent_state : AgentRuntimeState):

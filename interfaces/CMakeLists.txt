@@ -15,6 +15,7 @@ set(msg_files
   "msg/AgentUpdate.msg"
   "msg/OutcomeUpdate.msg"
   "msg/AgentAssignment.msg"
+  "msg/AssignmentPlan.msg"
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}
