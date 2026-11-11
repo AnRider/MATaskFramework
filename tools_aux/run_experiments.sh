@@ -29,41 +29,44 @@ set +u
 source /opt/ros/jazzy/setup.bash
 source "$WS_DIR/install/setup.bash" || { echo "Falta compilar: $WS_DIR/install"; exit 1; }
 
-STAMP=$(date +%Y%m%d_%H%M%S)             # mismo sello para toda la tanda
-
-ABORT=0
-trap 'ABORT=1; echo; echo ">>> Interrumpido: cerrando el experimento actual..."; pkill -INT -f "ros2 launch"' INT TERM
-
-mkdir -p "$LOG_DIR" "$RES_DIR"
+STAMP=$(date +%Y%m%d_%H%M%S)
+GROUP=$(basename "$SCEN_DIR")
+BATCH="$RES_DIR/${STAMP}_${GROUP}"
 
 shopt -s nullglob
 scenarios=("$SCEN_DIR"/*.yaml)
 [ ${#scenarios[@]} -eq 0 ] && { echo "No hay .yaml en $SCEN_DIR"; exit 1; }
-GROUP=$(basename "$SCEN_DIR")
-mkdir -p "$LOG_DIR" "$RES_DIR/$GROUP"
+
+mkdir -p "$BATCH/logs" "$BATCH/scenarios"
+cp "${scenarios[@]}" "$BATCH/scenarios/"
+git -C "$WS_DIR" rev-parse --short HEAD > "$BATCH/git_commit.txt" 2>/dev/null
+echo "scenario,exit_code" > "$BATCH/exit_status.csv"
+
+ABORT=0
+trap 'ABORT=1; echo; echo ">>> Interrumpido: cerrando el experimento actual..."; pkill -INT -f "ros2 launch"' INT TERM
 
 # --- 1. Ejecutar cada escenario ---
+i=0
 for scen in "${scenarios[@]}"; do
     [ "$ABORT" -eq 1 ] && break
-    name="${STAMP}_$(basename "$scen" .yaml)"
-    log="$LOG_DIR/$name.log"                 # <- debe estar ANTES del pipeline
-    echo ">>> [$name] ejecutando..."
+    i=$((i+1))
+    name=$(basename "$scen" .yaml)
+    log="$BATCH/logs/$name.log"
+    export ROS_DOMAIN_ID=$((10 + i % 80))      # aísla cada ejecución en DDS
+    echo ">>> [$name] (dominio $ROS_DOMAIN_ID) ejecutando..."
 
     PYTHONUNBUFFERED=1 timeout -s INT "$TIMEOUT" \
         ros2 launch "$PKG" "$LAUNCH" "$SCEN_ARG:=$scen" 2>&1 \
         | sed -u 's/\x1b\[[0-9;]*m//g' \
         | { if [ "$DEBUG" -eq 1 ]; then tee "$log"; else cat > "$log"; fi; }
-    status=${PIPESTATUS[0]}
-    [ "${PIPESTATUS[0]}" -eq 124 ] && echo "    AVISO: [$name] agotó el timeout de ${TIMEOUT}s"
-    sleep 2                              # deja que DDS libere los nodos
+    status=${PIPESTATUS[0]}                    # justo tras el pipeline
+    echo "$name,$status" >> "$BATCH/exit_status.csv"
+    [ "$status" -eq 124 ] && echo "    AVISO: [$name] agotó el timeout de ${TIMEOUT}s"
+    sleep 2
 done
 
-# --- 2. Analizar los logs de esta tanda (los que llevan el sello) ---
-logs=("$LOG_DIR"/"${STAMP}"_*.log)
-echo ">>> Analizando ${#logs[@]} logs..."
-for log in "${logs[@]}"; do
-    python "$ANALYZER" "$log" --out "$RES_DIR/$GROUP" \
-        || echo "    ERROR analizando $log (¿falta MISSION_ENDING?)"
-done
+# --- 2. Analizar ---
+echo ">>> Analizando $(ls "$BATCH"/logs/*.log | wc -l) logs..."
+python "$ANALYZER" "$BATCH"/logs/*.log --out "$BATCH"
 
-echo ">>> Hecho. Logs: $LOG_DIR | Resultados: $RES_DIR/$GROUP/<escenario>_$STAMP/"
+echo ">>> Hecho. Todo en: $BATCH"

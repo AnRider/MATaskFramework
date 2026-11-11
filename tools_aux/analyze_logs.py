@@ -21,6 +21,7 @@ REPLAN_PARTS = ["prep_ms", "adapt_in_ms", "algo_ms", "adapt_out_ms", "send_ms", 
 def parse_log(path):
     t_start = t_end = t_inst = t_first = None
     open_, tasks, prep, costs, monitor, n_replans = {}, [], [], [], [], None
+    viol = crash = 0       # o: viol, crash = 0, 0
 
     for line in open(path, errors="replace"):
         m = HEAD.search(line)
@@ -33,6 +34,9 @@ def parse_log(path):
         if not text:
             continue
         name, kv = text.split(maxsplit=1)[0], dict(KV.findall(text))
+
+        viol  += "INVARIANT VIOLATION" in line
+        crash += "Traceback" in line
 
         if "Mission Manager instanced" in text and t:
             t_inst = t
@@ -88,7 +92,8 @@ def parse_log(path):
     rp["overhead_ms"] = rp.replan_total_ms - rp.algo_ms
 
     mon = monitor[-1] if monitor else {}
-    return tk, rp, mon, makespan, (n_replans if n_replans is not None else n)
+    flags = dict(violaciones=viol, crash=bool(crash), completada=t_end is not None)
+    return tk, rp, mon, makespan, (n_replans if n_replans is not None else n), flags
 
 
 def plot_gantt(tk, rp, out_png):
@@ -152,20 +157,35 @@ def compute_costs(tk, rp, mon, makespan, n_replans):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("logs", nargs="+")
-    ap.add_argument("--out", default="results")
+    ap.add_argument("--out", default="results")    # carpeta de la tanda
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
+    rows = []
     for log in args.logs:
-        name = Path(log).stem
-        tk, rp, mon, makespan, n_rep = parse_log(log)
-        plot_gantt(tk, rp, out / f"{name}_gantt.png")
-        plot_replan(rp, out / f"{name}_replan.png")
-        tk.to_csv(out / f"{name}_tasks.csv", index=False)
-        rp.to_csv(out / f"{name}_replans.csv", index=False)
+        scen = re.sub(r"^\d{8}_\d{6}_", "", Path(log).stem)   # quita el sello si lo lleva
+        run = out / scen
+        run.mkdir(parents=True, exist_ok=True)
+        try:
+            tk, rp, mon, makespan, n_rep, flags = parse_log(log)
+        except Exception as e:                    # p. ej. falta MISSION_ENDING
+            print(f"ERROR {scen}: {type(e).__name__}: {e}")
+            rows.append({"escenario": scen, "completada": False, "error": str(e)})
+            continue
+
+        plot_gantt(tk, rp, run / "gantt.png")
+        plot_replan(rp, run / "replan.png")
+        tk.to_csv(run / "tasks.csv", index=False)
+        rp.to_csv(run / "replans.csv", index=False)
         summary, agents = compute_costs(tk, rp, mon, makespan, n_rep)
-        pd.Series(summary).to_csv(out / f"{name}_summary.csv")
-        print(f"\n=== {name} ===")
+        summary.update(flags)
+        pd.Series(summary).to_csv(run / "summary.csv")
+        agents.to_csv(run / "agents.csv")
+        rows.append({"escenario": scen, **summary})
+
+        print(f"\n=== {scen} ===")
         print(pd.Series(summary).round(3).to_string())
         print(agents.round(3).to_string())
+
+    pd.DataFrame(rows).to_csv(out / "batch_summary.csv", index=False)

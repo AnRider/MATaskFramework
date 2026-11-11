@@ -31,14 +31,18 @@ class MissionManagerNode(MissionManager,Node):
         MissionManager.__init__(self, initial_sceneario_path, MM_config, logger=self.logger)
 
         # Mission Manager publish in High Planner Call topic
-        qos = QoSProfile(depth=1,
-                reliability=ReliabilityPolicy.RELIABLE,
-                durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        qos_call = QoSProfile(depth=1,
+                        reliability=ReliabilityPolicy.RELIABLE,
+                        durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
+        qos_plan = QoSProfile(depth=5,
+                    reliability=ReliabilityPolicy.RELIABLE,
+                    durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
         self.MM_publisher = self.create_publisher(
             msg_type=HighPlannerCallMsg, 
             topic='high_planner_call', 
-            qos_profile=qos)
+            qos_profile=qos_call)
 
         # Subcription to agent update topic
         self.agent_update_subscription = self.create_subscription(
@@ -59,7 +63,7 @@ class MissionManagerNode(MissionManager,Node):
             msg_type=AssignmentPlanMsg,
             topic="agent_assignments",
             callback=self.receive_assignment_plan,
-            qos_profile=1)
+            qos_profile=qos_plan)
 
         # Subcription to task creation/modification requests topic
         # TODO Task requests        

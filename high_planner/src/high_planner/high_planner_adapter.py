@@ -9,8 +9,8 @@ from sys import stdout
 import numpy as np          # Adaptation funcions
 
 # internal modules
-from core.task_base import TaskInstance, TaskDescription
-from core.agent_base import AgentInstance, AgentDescription
+from core.task_base import TaskInstance, TaskDescription, TaskStatus
+from core.agent_base import AgentInstance, AgentStatus
 from core.communication_base import AgentAssignments, TaskAssignment, HighPlannerCall
 from high_planner.high_planner_data_base import *
 
@@ -192,15 +192,15 @@ class HighPlannerAdapter():
     ---------------------------------------------------- 
     """
 
-    def _filter_finished_tasks(self, tasks_list : list[TaskInstance]):
-        # Filter finished tasks 
+    def _filter_pending_tasks(self, tasks_list : list[TaskInstance]):
+        # Filter only pending tasks 
         filtered_tasks = []     
         solver_task_ids = []    # Maps each task index passed to the solver to the corresponding task id
 
         for task in tasks_list:
             task : TaskInstance
-            if task.task_runtime_state.task_status == "FINISHED":
-                # Do not include 'finished' tasks in solver's input 
+            if task.task_runtime_state.task_status != TaskStatus.PENDING:
+                # Do not include 'finished' tasks in solver's input
                 continue
 
             filtered_tasks.append(task)
@@ -210,15 +210,14 @@ class HighPlannerAdapter():
 
         return filtered_tasks
 
-    def _filter_unavaible_agents(self, agents_list : list[AgentInstance]):
-        # Filter finished or unavalible agents 
+    def _filter_idle_agents(self, agents_list : list[AgentInstance]):
+        # Filter only idle agents 
         filtered_agents = []     
         solver_agent_ids = []    # Maps each agent index passed to the solver to the corresponding agent id
 
         for agent in agents_list:
             agent : AgentInstance
-            if agent.agent_runtime_state.agent_status in ("FINISHED","UNAVAILABLE"):
-                # Do not include 'finished' tasks in solver's input 
+            if agent.agent_runtime_state.agent_status != AgentStatus.IDLE:
                 continue
 
             filtered_agents.append(agent)
@@ -237,7 +236,7 @@ class HighPlannerAdapter():
     def _list_task_location(self, tasks_list : list[TaskInstance]
                             )-> np.ndarray[float] :
         # Filter finished tasks 
-        filtered_tasks = self._filter_finished_tasks(tasks_list)
+        filtered_tasks = self._filter_pending_tasks(tasks_list)
 
         # Create np.array of tasks locations
         task_location_vector = np.zeros((len(filtered_tasks), 2), dtype=float)
@@ -250,7 +249,7 @@ class HighPlannerAdapter():
     def _list_agent_location(self, agents_list : list[AgentInstance]
                              )-> np.ndarray[float] :
         # filtered_tasks Filter available agents
-        filtered_agents = self._filter_unavaible_agents(agents_list)
+        filtered_agents = self._filter_idle_agents(agents_list)
 
         # Create np.array of agents locations
         agent_location_vector = np.zeros((len(filtered_agents), 2), dtype=float)
@@ -265,8 +264,8 @@ class HighPlannerAdapter():
                                            )-> np.ndarray[bool] :
         
         # Filter finished tasks and unavailable agents
-        filtered_tasks = self._filter_finished_tasks(tasks_list)
-        filtered_agents = self._filter_unavaible_agents(agents_list)
+        filtered_tasks = self._filter_pending_tasks(tasks_list)
+        filtered_agents = self._filter_idle_agents(agents_list)
 
         (T,A) = self._specify_problem_dimensions(filtered_tasks , filtered_agents)
 

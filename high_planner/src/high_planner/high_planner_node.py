@@ -25,20 +25,23 @@ class HighPlannerNode(HighPlanner, Node):
 
         HighPlanner.__init__(self, HP_config_file, get_logger=get_ros_logger)
         # Configure communications
-        qos = QoSProfile(depth=1,
+        qos_call = QoSProfile(depth=1,
                         reliability=ReliabilityPolicy.RELIABLE,
                         durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
+        qos_plan = QoSProfile(depth=5,
+                    reliability=ReliabilityPolicy.RELIABLE,
+                    durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.assignment_publisher = self.create_publisher( 
             msg_type=AssignmentPlanMsg,
             topic="agent_assignments",
-            qos_profile=1)
+            qos_profile=qos_plan)
 
         self.HP_call_subcription = self.create_subscription(
             msg_type=HighPlannerCallMsg, 
             topic='high_planner_call', 
             callback=self.receive_high_planner_call,
-            qos_profile=qos)
+            qos_profile=qos_call)
 
     # Subcribe
     def receive_high_planner_call(self, call_msg : HighPlannerCallMsg):

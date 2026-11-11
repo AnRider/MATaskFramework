@@ -110,7 +110,7 @@ class MissionManager():
         # Periodic timer for checking replanning conditions.
         # Groups events occurring within the same interval to avoid duplicate planner calls.
         self.planning_timer = self.create_timer(
-            0.05,                       # Check interval 
+            0.2,                       # Check interval 
             self.planning_cycle,
             clock=self.get_clock()     
         )

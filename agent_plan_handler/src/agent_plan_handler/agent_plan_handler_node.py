@@ -3,6 +3,7 @@
 # standard libraries 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from py_trees_ros.trees import BehaviourTree
 from argparse import ArgumentParser
 
@@ -36,6 +37,10 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
         node_name = f"agent_plan_handler_{id}"
         Node.__init__(self, node_name)
 
+        qos_plan = QoSProfile(depth=5,
+                    reliability=ReliabilityPolicy.RELIABLE,
+                    durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
         # Publisher for the agent's state updates to the Mission Manager
         self.state_update_publisher = self.create_publisher(
             msg_type=AgentUpdateMsg, 
@@ -53,7 +58,7 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
             msg_type=AssignmentPlanMsg,
             topic="agent_assignments",
             callback=self.receive_assignments,
-            qos_profile=1)
+            qos_profile=qos_plan)
 
         # Start the Behaviour Tree with automatic periodic ROS ticking
         self.BT.setup(node = self)
@@ -81,6 +86,7 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
 
         # Publish message created
         self.state_update_publisher.publish(state_up_msg)
+        self.logger.info("Publishing state update")
         self.logger.debug(f"Published state update: {state_up_msg}")
     
     def send_task_outcome(self, outcome_update : OutcomeUpdate):
@@ -108,7 +114,7 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
                 ]
                 # Process structure internally
                 self.process_agent_assignments(agent_assignments)
-                
+                self.logger.info('Received new assigment')
                 break  # One entry per agent in a plan                          
 
 def run_agent_plan_handler_node(args=None):
