@@ -1,0 +1,125 @@
+# file: P1_basic_rep_t10_a3_1.yaml
+# seed: 752150
+# num_tasks: 10
+# num_agents: 3
+# area_side: 20.0
+# max_tries: 1
+# created: 2026-11-12T10:12:01
+
+tasks_list:
+- task_id: 1
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 6.66
+    - 8.233
+  task_properties:
+    max_tries: 1
+- task_id: 2
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -6.656
+    - -0.591
+  task_properties:
+    max_tries: 1
+- task_id: 3
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 2.207
+    - 0.806
+  task_properties:
+    max_tries: 1
+- task_id: 4
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -0.467
+    - 5.233
+  task_properties:
+    max_tries: 1
+- task_id: 5
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 1.942
+    - -7.778
+  task_properties:
+    max_tries: 1
+- task_id: 6
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -5.563
+    - -1.891
+  task_properties:
+    max_tries: 1
+- task_id: 7
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 8.198
+    - -9.918
+  task_properties:
+    max_tries: 1
+- task_id: 8
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - 3.517
+    - 2.11
+  task_properties:
+    max_tries: 1
+- task_id: 9
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -9.8
+    - -3.887
+  task_properties:
+    max_tries: 1
+- task_id: 10
+  task_description:
+    model_name: Basic_task
+    agent_requirements:
+    - role: basic
+    location:
+    - -1.745
+    - 7.719
+  task_properties:
+    max_tries: 1
+agents_list:
+- agent_id: 1
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 2
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic
+- agent_id: 3
+  agent_description:
+    model_name: Basic_agent
+    role_capacities:
+    - basic

@@ -20,7 +20,8 @@ def create_root_tree(agent_plan_handler : AgentPlanHandler):
    
     initial_assigment_subtree = create_initial_subtree(agent_plan_handler)
 
-    excecution_subtree = task_simulation_subtree.simple_task_simulation(agent_plan_handler)
+    excecution_subtree = task_simulation_subtree.simple_task_simulation(agent_plan_handler,
+                                                                        task_duration = 10, p_success= 0.7)
 
 
     try_finally = TryFinally()
