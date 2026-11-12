@@ -71,6 +71,7 @@ class MissionManager():
         # The HP is called only when the planning policy detects a replanning event
         self._planning_in_flight = False      # True from request sent until HP response processed (prevents simultaneous replanning)
         self._replan_pending = False        # True if an event arrived during planning period or while a replan was in flight (groups events received close together into a single call)
+        self._check_interval = 1
         
         # TODO Timeouts for RESERVED
         # if HP never answered -
@@ -110,7 +111,7 @@ class MissionManager():
         # Periodic timer for checking replanning conditions.
         # Groups events occurring within the same interval to avoid duplicate planner calls.
         self.planning_timer = self.create_timer(
-            0.2,                       # Check interval 
+            self._check_interval,                       # Check interval 
             self.planning_cycle,
             clock=self.get_clock()     
         )

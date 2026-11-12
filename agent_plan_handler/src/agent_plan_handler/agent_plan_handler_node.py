@@ -130,7 +130,7 @@ def run_agent_plan_handler_node(args=None):
     parser.add_argument('--agent_id', type=int, default=None)
 
     python_args, ros_args = parser.parse_known_args(args)
-    print(f"ros arg: {ros_args}, python arg: {python_args}")
+    #print(f"ros arg: {ros_args}, python arg: {python_args}")
 
     # Ros init
     rclpy.init(args=ros_args)

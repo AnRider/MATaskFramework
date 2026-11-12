@@ -139,8 +139,8 @@ def plot_gantt(tk, rp, out_png):
         ax.text(r.start + r.dur / 2, r.agent, f"T{r.task}", ha="center", va="center",
                 color="white", fontsize=9, fontweight="bold")
  
-    y0 = top + 0.7                                 # replan arrows 
-    for r in rp.itertuples():
+    for i, r in enumerate(rp.itertuples()):    # alterna la altura para que no se pisen
+        y0 = top + (0.9 if i % 2 == 0 else 0.55)
         ax.annotate("", xy=(r.t_decision_s, top), xytext=(r.t_decision_s, y0),
                     arrowprops=dict(arrowstyle="-|>", color="black", lw=1.2))
         ax.text(r.t_decision_s, y0 + 0.05, f"R{r.id}", ha="center", va="bottom", fontsize=8)
