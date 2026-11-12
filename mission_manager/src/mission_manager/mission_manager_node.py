@@ -39,6 +39,10 @@ class MissionManagerNode(MissionManager,Node):
                     reliability=ReliabilityPolicy.RELIABLE,
                     durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
+        qos_updates = QoSProfile(depth=100,
+                    reliability=ReliabilityPolicy.RELIABLE,
+                    durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
         self.MM_publisher = self.create_publisher(
             msg_type=HighPlannerCallMsg, 
             topic='high_planner_call', 
@@ -49,14 +53,14 @@ class MissionManagerNode(MissionManager,Node):
             msg_type=AgentUpdateMsg,
             topic="agents_state_update",
             callback=self.receive_agent_update,
-            qos_profile=100)
+            qos_profile=qos_updates)
 
         # Subcription to outcome update topic
         self.outcome_update_subscription = self.create_subscription(
             msg_type=OutcomeUpdateMsg,
             topic="task_outcome_update",
             callback=self.receive_outcome_update,
-            qos_profile=50)
+            qos_profile=qos_updates)
 
         # Subcription to task creation/modification requests topic
         self.agent_assigment_subscription = self.create_subscription(
@@ -77,7 +81,6 @@ class MissionManagerNode(MissionManager,Node):
     # Publish 
     def call_high_planner(self):
         """ Send comunication to high planner via ros topic """
-        self.logger.info("Calling High Planner")
 
         call_msg = HighPlannerCallMsg()
         call_msg.mission_propieties = self.mission_properties.to_json()
@@ -85,6 +88,7 @@ class MissionManagerNode(MissionManager,Node):
         call_msg.agent_list = [agent.to_json() for agent in self._agents_list.values()]
 
         # Pubish in High Planner call topic
+        self.logger.info("Calling High Planner")
         self.MM_publisher.publish(call_msg)
 
     # Subcribe

@@ -41,17 +41,21 @@ class AgentPlanHandlerNode(AgentPlanHandler,Node):
                     reliability=ReliabilityPolicy.RELIABLE,
                     durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
+        qos_updates = QoSProfile(depth=100,
+                    reliability=ReliabilityPolicy.RELIABLE,
+                    durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
         # Publisher for the agent's state updates to the Mission Manager
         self.state_update_publisher = self.create_publisher(
             msg_type=AgentUpdateMsg, 
             topic='agents_state_update', 
-            qos_profile=100)
+            qos_profile=qos_updates)
 
         # Publisher for the agent's state updates to the Mission Manager
         self.outcome_update_publisher = self.create_publisher(
             msg_type=OutcomeUpdateMsg, 
             topic='task_outcome_update', 
-            qos_profile=20)
+            qos_profile=qos_updates)
 
         # Subcription to agent assignments topic published by High Planner
         self.agent_update_subscription = self.create_subscription(
