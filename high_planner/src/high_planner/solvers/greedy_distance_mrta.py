@@ -58,38 +58,19 @@ class greedy_distance_mrta(HighPlannerSolver):
         )
         self.logger.debug(f"Distances: {distances_matrix}")
 
-        # Step 2: Assign agent to its closest task in order of apariences.
+        # Step 2: Assign task to its closest agent
 
         # In the begining all task are available
         task_available = np.ones(distances_matrix.shape[0], dtype=bool)
 
+        for _ in range(min(distances_matrix.shape)):
+            t, a = np.unravel_index(np.argmin(distances_matrix), distances_matrix.shape)
+            if np.isinf(distances_matrix[t, a]):
+                break                   # no compatible pairs left
+            assignment_list.append((int(a), int(t)))
+            distances_matrix[t, :] = np.inf         # task taken
+            distances_matrix[:, a] = np.inf         # agent taken
 
-        # Assign closest task to each agent in order
-        for agent_idx in range(distances_matrix.shape[1]):
-
-            agent_distances = distances_matrix[:, agent_idx]
-
-            # Mask not available task as inf distance
-            masked_distances = np.where(
-                task_available,
-                agent_distances,
-                np.inf
-            )
-            self.logger.debug(f"Masked distances: {masked_distances}")
-
-            # Check if there is any available and compatible task 
-            if np.all(np.isinf(masked_distances)):
-                continue
-
-            # Assigne closest task
-            task_idx = np.argmin(masked_distances)
-
-            # Include pair in assigments list
-            assignment_list.append((agent_idx, int(task_idx)))
-
-            # Update task as not available
-            task_available[task_idx] = False
-        
         self.logger.debug(f"Assignment_list: {assignment_list}")
-        
+
         return assignment_list
